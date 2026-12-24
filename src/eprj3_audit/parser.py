@@ -239,8 +239,8 @@ def parse_source_file(path: Path) -> SourceFile:
         sf.file_errors.append(("NO_RECORDS", "未解析到任何有效记录", 1))
         return sf
 
-    # Group by DOCHEAD and merge segments sharing same doc_uuid when replaying CRDT
-    segments_by_uuid: dict[str, DocSegment] = {}
+    # Group by (docType, doc_uuid) and merge segments sharing the same document when replaying CRDT
+    segments_by_key: dict[tuple[str, str], DocSegment] = {}
     cur_seg: DocSegment | None = None
     cur_client = ""
 
@@ -312,8 +312,9 @@ def parse_source_file(path: Path) -> SourceFile:
                 ver = inner_data.get("version")
                 version = str(ver) if ver is not None else None
             cur_client = client
-            if doc_uuid and doc_uuid in segments_by_uuid:
-                cur_seg = segments_by_uuid[doc_uuid]
+            seg_key = (doc_type, doc_uuid)
+            if doc_uuid and seg_key in segments_by_key:
+                cur_seg = segments_by_key[seg_key]
                 if ticket > cur_seg.max_ticket:
                     cur_seg.max_ticket = ticket
             else:
@@ -330,7 +331,7 @@ def parse_source_file(path: Path) -> SourceFile:
                 )
                 sf.segments.append(cur_seg)
                 if doc_uuid:
-                    segments_by_uuid[doc_uuid] = cur_seg
+                    segments_by_key[seg_key] = cur_seg
 
             cur_seg.raw_records.append(
                 RawRecord(
@@ -910,7 +911,9 @@ def _extract_variants(project: Eprj3Project, sf: SourceFile) -> None:
         elif seg.doc_type == "COMPONENT_GROUP":
             meta_rec = live.get("META")
             if meta_rec and isinstance(meta_rec.data, dict):
-                group_names[seg.uuid] = str(meta_rec.data.get("title", seg.uuid))
+                gtitle = str(meta_rec.data.get("title", seg.uuid))
+                group_names[seg.uuid] = gtitle
+                project.variants.setdefault(gtitle, {"uuid": seg.uuid, "groups": [], "dnp_items": []})
         elif seg.doc_type == "COMPONENT_GROUP_DATA":
             for aid, atom in live.items():
                 if atom.atom_type == "GROUP_DATA" and isinstance(atom.data, dict):
@@ -975,12 +978,19 @@ def load_project(path: Path | str) -> Eprj3Project:
 
     project = Eprj3Project(root_path=root_dir, name=proj_name, index=index)
 
-    # Collect all record-stream files in deterministic order
+    # Collect official .eprj3 record-stream files (sch/, pcb/, panel/, or root fallback)
     exts = {".esch2", ".epcb2", ".ecfg", ".evar", ".epan2"}
     discovered: list[Path] = []
-    for p in sorted(root_dir.rglob("*")):
-        if p.is_file() and p.suffix.lower() in exts:
-            discovered.append(p)
+    official_dirs = [root_dir / d for d in ("sch", "pcb", "panel") if (root_dir / d).is_dir()]
+    if official_dirs:
+        for sub in official_dirs:
+            for p in sorted(sub.rglob("*")):
+                if p.is_file() and p.suffix.lower() in exts:
+                    discovered.append(p)
+    else:
+        for p in sorted(root_dir.rglob("*")):
+            if p.is_file() and p.suffix.lower() in exts:
+                discovered.append(p)
 
     # First pass: parse all files and index embedded libraries across the project
     parsed_files: list[SourceFile] = []

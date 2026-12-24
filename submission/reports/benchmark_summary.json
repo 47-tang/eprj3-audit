@@ -1,0 +1,22 @@
+[
+  {
+    "case": "Case 1 (4层 ESP32-C3 USB-C 参考板)",
+    "result": "PASS",
+    "metrics": "格式0错 | DFM 0错/1警 | 评分 97/100 | 90Ω USB差分误差≤5% | 耗时 5.0 ms"
+  },
+  {
+    "case": "Case 2 (8类缺陷板闭环修复)",
+    "result": "PASS",
+    "metrics": "修复前 11错/5警 (0分) → autofix(7项) → 4错/2警 (54分), 复验0格式错"
+  },
+  {
+    "case": "Case 3 (Rev1→Rev2 语义Diff与ECO)",
+    "result": "PASS",
+    "metrics": "原始差异 481 行 → 语义 24 项 | 器件 +2/-1/~2/⇄3 | DFM分 78→81"
+  },
+  {
+    "case": "Case 4 (多页变体+3类异常注入)",
+    "result": "PASS",
+    "metrics": "2图页/2变体解析0错 | NUL截断/悬空引用/负尺寸/同ticket大client裁决/墓碑删除/DELETE_DOC 全部精准捕获"
+  }
+]

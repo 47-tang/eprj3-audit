@@ -1,0 +1,11 @@
+{"type":"DOCHEAD","ticket":1}||{"docType":"PCB","client":"1111111111111111","uuid":"4500000000000001","updateTime":1798000000000,"version":"1798000000000"}|
+{"type":"CANVAS","ticket":1,"id":"CANVAS"}||{"originX":0,"originY":0,"unit":"mil","gridXSize":5,"gridYSize":5,"snapXSize":5,"snapYSize":5,"altSnapXSize":1,"altSnapYSize":1,"gridType":"GRID","multiGridType":"NONE","multiGridRatio":5,"highlightValue":0.5,"layerBrightness":"NORMAL"}|
+{"type":"META","ticket":2,"id":"META"}||{"title":"CRDT_Edge","board":"b","parent":"","source":"","zIndex":1}|
+{"type":"POLY","ticket":3,"id":"out1"}||{"layerId":11,"width":10,"path":["R",0,0,1000,800,0,0],"polyType":"NORMAL"}|
+{"type":"LINE","ticket":10,"id":"tr_tie"}||{"layerId":1,"netName":"CLK","startX":100,"startY":-200,"endX":500,"endY":-200,"width":3.0}|
+{"type":"LINE","ticket":12,"id":"tr_tomb"}||{"layerId":1,"netName":"DEAD","startX":100,"startY":-400,"endX":500,"endY":-400,"width":2.0}|
+{"type":"DOCHEAD","ticket":1}||{"docType":"PCB","client":"ffffffffffffffff","uuid":"4500000000000001","updateTime":1798000000000,"version":"1798000000000"}|
+{"type":"LINE","ticket":10,"id":"tr_tie"}||{"layerId":1,"netName":"CLK","startX":100,"startY":-200,"endX":500,"endY":-200,"width":8.0}|
+{"type":"LINE","ticket":15,"id":"tr_tomb"}|||
+{"type":"DOCHEAD","ticket":1}||{"docType":"PCB","client":"1111111111111111","uuid":"4500000000000002","updateTime":1798000000000,"version":"1798000000000"}|
+{"type":"DELETE_DOC","ticket":9}||{"isDelete":true}|

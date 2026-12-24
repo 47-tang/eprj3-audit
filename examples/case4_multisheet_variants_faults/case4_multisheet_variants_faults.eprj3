@@ -1,0 +1,49 @@
+{
+  "name": "case4_multisheet_variants_faults",
+  "content": "Multi-sheet + Assembly Variants (.evar) + Fault-Injection Suite",
+  "format": "folder",
+  "ticket": 1,
+  "g_ticket": 1,
+  "profile": {
+    "boards": {
+      "b000000000000001": {
+        "uuid": "b000000000000001",
+        "title": "Board1",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "s000000000000001": {
+        "uuid": "s000000000000001",
+        "name": "Schematic1",
+        "board": "b000000000000001"
+      }
+    },
+    "sheets": {
+      "4200000000000001": {
+        "uuid": "4200000000000001",
+        "title": "Power",
+        "schematic_uuid": "s000000000000001",
+        "zIndex": 1
+      },
+      "4200000000000002": {
+        "uuid": "4200000000000002",
+        "title": "MCU",
+        "schematic_uuid": "s000000000000001",
+        "zIndex": 2
+      }
+    },
+    "pcbs": {
+      "4100000000000001": {
+        "uuid": "4100000000000001",
+        "title": "PCB1",
+        "board": "b000000000000001"
+      }
+    },
+    "panels": {}
+  },
+  "config": {
+    "defaultSheet": "4200000000000001",
+    "settings": {}
+  }
+}

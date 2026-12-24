@@ -1,0 +1,43 @@
+{
+  "name": "case2_dfm_defects_board",
+  "content": "4-layer Controller with 8 Injected JLCPCB DFM/ERC/BOM/Stackup Defects",
+  "format": "folder",
+  "ticket": 1,
+  "g_ticket": 1,
+  "profile": {
+    "boards": {
+      "b000000000000001": {
+        "uuid": "b000000000000001",
+        "title": "Board1",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "s000000000000001": {
+        "uuid": "s000000000000001",
+        "name": "Schematic1",
+        "board": "b000000000000001"
+      }
+    },
+    "sheets": {
+      "2200000000000001": {
+        "uuid": "2200000000000001",
+        "title": "P1",
+        "schematic_uuid": "s000000000000001",
+        "zIndex": 1
+      }
+    },
+    "pcbs": {
+      "2100000000000001": {
+        "uuid": "2100000000000001",
+        "title": "PCB1",
+        "board": "b000000000000001"
+      }
+    },
+    "panels": {}
+  },
+  "config": {
+    "defaultSheet": "2200000000000001",
+    "settings": {}
+  }
+}

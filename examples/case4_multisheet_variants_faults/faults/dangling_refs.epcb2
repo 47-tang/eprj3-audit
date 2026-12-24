@@ -1,0 +1,8 @@
+{"type":"DOCHEAD","ticket":1}||{"docType":"DEVICE","client":"a1b2c3d4e5f60718","uuid":"4400000000000001","updateTime":1798000000000,"version":"1798000000000"}|
+{"type":"CANVAS","ticket":1,"id":"CANVAS"}||{"originX":0,"originY":0}|
+{"type":"META","ticket":2,"id":"META"}||{"title":"BadDev","source":"","tags":[],"images":[],"attributes":{}}|
+{"type":"DOCHEAD","ticket":1}||{"docType":"PCB","client":"a1b2c3d4e5f60718","uuid":"4400000000000002","updateTime":1798000000000,"version":"1798000000000"}|
+{"type":"CANVAS","ticket":1,"id":"CANVAS"}||{"originX":0,"originY":0,"unit":"mil","gridXSize":5,"gridYSize":5,"snapXSize":5,"snapYSize":5,"altSnapXSize":1,"altSnapYSize":1,"gridType":"GRID","multiGridType":"NONE","multiGridRatio":5,"highlightValue":0.5,"layerBrightness":"NORMAL"}|
+{"type":"PAD_NET","ticket":3,"id":"[\"PAD_NET\",\"nonexistent_comp\",\"1\",\"e1\"]"}||{"padNet":"VCC"}|
+{"type":"POURED","ticket":4,"id":"[\"POURED\",\"nonexistent_pour\"]"}||{"pourFill":[]}|
+{"type":"VIA","ticket":5,"id":"v_neg"}||{"netName":"GND","centerX":100,"centerY":-100,"holeDiameter":-4.0,"viaDiameter":20.0}|
