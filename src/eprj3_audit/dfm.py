@@ -163,21 +163,23 @@ def _segments_intersect(
     ax1: float, ay1: float, ax2: float, ay2: float,
     bx1: float, by1: float, bx2: float, by2: float,
 ) -> bool:
+    eps = 1e-9
     o1 = _orient(ax1, ay1, ax2, ay2, bx1, by1)
     o2 = _orient(ax1, ay1, ax2, ay2, bx2, by2)
     o3 = _orient(bx1, by1, bx2, by2, ax1, ay1)
     o4 = _orient(bx1, by1, bx2, by2, ax2, ay2)
-    if (o1 > 0) != (o2 > 0) and (o3 > 0) != (o4 > 0):
+    straddle_a = (o1 > eps and o2 < -eps) or (o1 < -eps and o2 > eps)
+    straddle_b = (o3 > eps and o4 < -eps) or (o3 < -eps and o4 > eps)
+    if straddle_a and straddle_b:
         return True
-    # Collinear overlap check
-    eps = 1e-9
+    # Collinear endpoint-on-segment checks
     if abs(o1) <= eps and min(ax1, ax2) - eps <= bx1 <= max(ax1, ax2) + eps and min(ay1, ay2) - eps <= by1 <= max(ay1, ay2) + eps:
         return True
     if abs(o2) <= eps and min(ax1, ax2) - eps <= bx2 <= max(ax1, ax2) + eps and min(ay1, ay2) - eps <= by2 <= max(ay1, ay2) + eps:
         return True
-    if abs(o3) <= eps and min(bx1, bx2) - eps <= ax1 <= max(bx1, bx2) + eps and min(by1, by2) - eps <= ay1 <= max(by1, ay2) + eps:
+    if abs(o3) <= eps and min(bx1, bx2) - eps <= ax1 <= max(bx1, bx2) + eps and min(by1, by2) - eps <= ay1 <= max(by1, by2) + eps:
         return True
-    if abs(o4) <= eps and min(bx1, bx2) - eps <= ax2 <= max(bx1, bx2) + eps and min(by1, by2) - eps <= ay2 <= max(by1, ay2) + eps:
+    if abs(o4) <= eps and min(bx1, bx2) - eps <= ax2 <= max(bx1, bx2) + eps and min(by1, by2) - eps <= ay2 <= max(by1, by2) + eps:
         return True
     return False
 
