@@ -981,6 +981,10 @@ def audit_project(
         "fixable_findings": sum(1 for f in findings if f.fixable),
     }
 
+    sev_rank = {"error": 0, "warning": 1, "info": 2}
+    cat_rank = {"DFM": 0, "STACKUP": 1, "IMPEDANCE": 2, "ERC": 3, "BOM": 4, "FORMAT": 5}
+    findings.sort(key=lambda f: (sev_rank.get(f.severity, 9), cat_rank.get(f.category, 9), f.rule_id))
+
     audit_ms = (time.perf_counter() - t0) * 1000.0
     return AuditReport(
         project_name=project.name,

@@ -188,7 +188,8 @@ def validate_source_file_obj(sf: SourceFile, strict: bool = False) -> list[Findi
                     file=f"{fname}:{seg.start_line}",
                 )
             )
-        if seg.uuid and not HEX16_RE.match(seg.uuid) and len(seg.uuid) != 32:
+        is_system_singleton = seg.doc_type in {"BLOB", "FONT"} and seg.uuid == seg.doc_type
+        if seg.uuid and not is_system_singleton and not HEX16_RE.match(seg.uuid) and len(seg.uuid) != 32:
             findings.append(
                 Finding(
                     rule_id="FMT-INVALID_UUID",
@@ -254,8 +255,10 @@ def validate_source_file_obj(sf: SourceFile, strict: bool = False) -> list[Findi
                 continue
             t = atom.atom_type
 
-            # Negative dimension checks
+            # Negative dimension checks (EasyEDA Pro SYMBOL ELLIPSE uses signed radiusX/Y for flipped arcs)
             for fld in NON_NEGATIVE_FIELDS:
+                if seg.doc_type == "SYMBOL" and t == "ELLIPSE" and fld in {"radiusX", "radiusY"}:
+                    continue
                 val = data.get(fld)
                 if isinstance(val, (int, float)) and val < 0:
                     findings.append(
