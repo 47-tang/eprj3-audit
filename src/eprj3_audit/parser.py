@@ -219,7 +219,14 @@ def parse_source_file(path: Path) -> SourceFile:
     for idx, line in enumerate(raw_lines, start=1):
         if not line.strip():
             continue
-        if line.endswith("|"):
+        if line.endswith("|||"):
+            records.append((idx, line[:-1]))
+        elif line.endswith("||") and "||" not in line[:-2]:
+            # Tombstone line missing its trailing '|' terminator (seen in legacy exports)
+            if idx < len(raw_lines):
+                sf.raw_newline_count += 1
+            records.append((idx, line))
+        elif line.endswith("|"):
             records.append((idx, line[:-1]))
         else:
             # Last line might omit trailing '|' or glued newline
