@@ -1,0 +1,56 @@
+name: EasyEDA Pro (.eprj3) Hardware CI Audit & ECO Diff
+
+on:
+  pull_request:
+    paths:
+      - "**/*.eprj3"
+      - "**/*.epcb2"
+      - "**/*.esch2"
+      - "**/*.ecfg"
+      - "**/*.evar"
+  workflow_dispatch:
+
+jobs:
+  eprj3-hardware-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.11+
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install eprj3-audit (zero external deps)
+        run: pip install --no-build-isolation --no-deps -e .
+
+      - name: Run unit tests & benchmark regression
+        run: |
+          python3 -m unittest discover -s tests -v
+          python3 scripts/run_benchmarks.py
+
+      - name: Run DFM Gate on Reference Board
+        run: |
+          eprj3-audit audit examples/case1_esp32_usbc_4layer \
+            --profile auto \
+            --with-impedance \
+            --html ci_audit_report.html \
+            --fail-on error
+
+      - name: Generate Semantic ECO Diff Report
+        run: |
+          eprj3-audit diff examples/case3_eco_diff_rev1 examples/case3_eco_diff_rev2 \
+            --markdown ci_eco_report.md \
+            --html ci_diff_report.html
+
+      - name: Upload Interactive HTML Reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: eprj3-audit-reports
+          path: |
+            ci_audit_report.html
+            ci_diff_report.html
+            ci_eco_report.md
