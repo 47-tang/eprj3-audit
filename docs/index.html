@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>eprj3-audit 在线交互报告预览 · 嘉立创 EDA 离线质检与语义 Diff</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #121b2e;
+      --border: #24324d;
+      --text: #e6edf7;
+      --muted: #93a4bf;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #172542 0%, var(--bg) 60%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 48px 20px 64px; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .badge {
+      display: inline-flex; align-items: center; padding: 4px 10px;
+      border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: rgba(56, 189, 248, 0.14); color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .badge.green { background: rgba(52, 211, 153, 0.14); color: var(--green); border-color: rgba(52, 211, 153, 0.3); }
+    h1 { margin: 0 0 10px; font-size: 32px; letter-spacing: -0.02em; }
+    .subtitle { margin: 0 0 28px; color: var(--muted); font-size: 15px; max-width: 760px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+      margin-bottom: 36px;
+    }
+    .card {
+      display: flex; flex-direction: column;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden;
+      text-decoration: none; color: inherit;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .thumb {
+      width: 100%; height: 175px; object-fit: cover; object-position: top;
+      background: #09101c; border-bottom: 1px solid var(--border);
+    }
+    .card-body { padding: 16px 18px 18px; flex: 1; display: flex; flex-direction: column; }
+    .tag { font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+    .tag.ok { color: var(--green); }
+    .tag.err { color: var(--red); }
+    .tag.diff { color: var(--amber); }
+    .card h2 { margin: 0 0 8px; font-size: 17px; }
+    .card p { margin: 0 0 14px; font-size: 13px; color: var(--muted); flex: 1; }
+    .cta { font-size: 13px; font-weight: 600; color: var(--accent); }
+    .box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px 22px;
+    }
+    .box h3 { margin: 0 0 10px; font-size: 16px; }
+    pre {
+      margin: 0; padding: 14px 16px; border-radius: 10px;
+      background: #080e1a; border: 1px solid #1c2840;
+      overflow-x: auto; font-size: 13px; color: #cbd5e1;
+    }
+    .footer {
+      margin-top: 28px; display: flex; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px; font-size: 13px; color: var(--muted);
+    }
+    .footer a { color: var(--accent); text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="badge-row">
+      <span class="badge">#嘉立创EDA AI生态热身赛</span>
+      <span class="badge green">零第三方依赖 · Python ≥ 3.10</span>
+      <span class="badge">纯离线 2D SVG 交互报告</span>
+    </div>
+    <h1>eprj3-audit 在线交互报告预览</h1>
+    <p class="subtitle">
+      面向嘉立创 EDA 专业版 <code>.eprj3</code> 工程的离线 CRDT 解析、嘉立创 2/4/6 层 DFM 工艺体检、标准叠层阻抗求解、CRDT 只追加安全自动修复与硬件语义级 Diff/ECO 工具链。点击下方卡片可直接在线体验零 CDN 交互式 2D PCB 审查视图（支持缩放拖拽、分层显隐、网络高亮与缺陷定位）。
+    </p>
+
+    <div class="grid">
+      <a class="card" href="reports/case1_esp32_audit.html">
+        <img class="thumb" src="assets/case1_esp32_audit.png" alt="Case 1 4层 ESP32-C3 体检报告" />
+        <div class="card-body">
+          <div class="tag ok">Case 1 · 97/100 PASS · 90Ω USB 差分达标</div>
+          <h2>4 层 ESP32-C3 + USB-C 参考板全量体检</h2>
+          <p>展示 JLC04161H-3313 叠层截面图、90 Ω USB 差分对阻抗核验、2D PCB 分层渲染与 BOM 立创料号检查。</p>
+          <span class="cta">打开交互式报告 →</span>
+        </div>
+      </a>
+
+      <a class="card" href="reports/case2_defects_before.html">
+        <img class="thumb" src="assets/case2_defects_before.png" alt="Case 2 8类缺陷板修复前报告" />
+        <div class="card-body">
+          <div class="tag err">Case 2（修复前）· 11 错 / 5 警 · 0/100</div>
+          <h2>8 类嘉立创 DFM/ERC/BOM 缺陷板定位</h2>
+          <p>精准标红 3 mil 细线、6 mil 小过孔、窄焊环、板边违例、2 mil 异网间距、小丝印与 2/4 层叠层错配。</p>
+          <span class="cta">打开修复前视图 →</span>
+        </div>
+      </a>
+
+      <a class="card" href="reports/case2_defects_after.html">
+        <img class="thumb" src="assets/case2_defects_after.png" alt="Case 2 CRDT 自动修复后报告" />
+        <div class="card-body">
+          <div class="tag ok">Case 2（自动修复后）· 0 格式错 · 可修复项清零</div>
+          <h2>CRDT 高 ticket 只追加安全修复复验</h2>
+          <p>不篡改原始日志行，自动追加 7 组高 ticket 修复记录并闭环复验 0 格式错误，保留 4 项布局/原理图人工项。</p>
+          <span class="cta">打开修复后视图 →</span>
+        </div>
+      </a>
+
+      <a class="card" href="reports/case3_eco_diff.html">
+        <img class="thumb" src="assets/case3_eco_diff.png" alt="Case 3 Rev1 到 Rev2 语义级 Diff 视图" />
+        <div class="card-body">
+          <div class="tag diff">Case 3 · 481 行原始差异 → 24 项语义 ECO（20× 降噪）</div>
+          <h2>Rev1 → Rev2 硬件语义级 Diff 可视化</h2>
+          <p>绿/红/橙直观叠加新增、删除与变更器件及走线，呈现板框变更、引脚网络变化与 DFM 风险收敛对比。</p>
+          <span class="cta">打开语义 Diff 视图 →</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="box">
+      <h3>30 秒本地一键体验（零第三方依赖）</h3>
+      <pre><code># 方式 1：一行 pip 安装全局命令 eprj3-audit
+pip install git+https://github.com/47-tang/eprj3-audit.git
+eprj3-audit audit &lt;你的工程目录.eprj3&gt; --profile auto --with-impedance --html report.html
+
+# 方式 2：克隆仓库免安装直接跑全部 4 套基准工程
+git clone https://github.com/47-tang/eprj3-audit.git
+cd eprj3-audit
+python3 eprj3_audit_cli.py audit examples/case1_esp32_usbc_4layer --with-impedance --html report.html</code></pre>
+    </div>
+
+    <div class="footer">
+      <span>开源协议：MIT License · 作者：<a href="https://github.com/47-tang">47-tang</a></span>
+      <a href="https://github.com/47-tang/eprj3-audit">查看 GitHub 开源仓库 & 提交 Issue 反馈 →</a>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,8 +1,29 @@
 # eprj3-audit：嘉立创 EDA 离线工程质检、阻抗规划与语义级 Diff 工具链
 
+[![CI](https://github.com/47-tang/eprj3-audit/actions/workflows/eprj3-ci.yml/badge.svg)](https://github.com/47-tang/eprj3-audit/actions/workflows/eprj3-ci.yml)
+[![Interactive Demo](https://img.shields.io/badge/在线交互报告-GitHub%20Pages-0ea5e9)](https://47-tang.github.io/eprj3-audit/)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab)](#三快速安装与使用)
+[![Zero Deps](https://img.shields.io/badge/Dependencies-Zero-10b981)](#三快速安装与使用)
+[![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b)](LICENSE)
+
 > **参赛话题**：`#嘉立创EDA AI生态热身赛`  
 > **参赛赛道**：工具生态赛道（CLI / SDK / MCP / CI 脚本）  
+> **在线交互报告**：**[https://47-tang.github.io/eprj3-audit/](https://47-tang.github.io/eprj3-audit/)**（浏览器免安装直接体验 2D PCB 体检、DFM 定位与红绿语义 Diff）  
 > **开源协议**：MIT License · **运行依赖**：Python ≥ 3.10（**零第三方依赖**，纯标准库跨平台离线运行）
+
+---
+
+## 效果预览（纯离线零 CDN 交互式报告）
+
+| 4 层 ESP32-C3 参考板 DFM & 阻抗体检（97/100） | 8 类缺陷板红圈精准定位（0/100 → 自动修复闭环） |
+| :---: | :---: |
+| [![Case 1 体检报告](docs/assets/case1_esp32_audit.png)](https://47-tang.github.io/eprj3-audit/reports/case1_esp32_audit.html) | [![Case 2 缺陷板体检](docs/assets/case2_defects_before.png)](https://47-tang.github.io/eprj3-audit/reports/case2_defects_before.html) |
+
+| Rev1 → Rev2 硬件语义级 Diff & ECO（481 行原始差异 → 24 项语义变更，20× 降噪） |
+| :---: |
+| [![Case 3 语义级 Diff 视图](docs/assets/case3_eco_diff.png)](https://47-tang.github.io/eprj3-audit/reports/case3_eco_diff.html) |
+
+> 点击上方任意图片即可在浏览器直接打开交互式 HTML 报告（支持分层显隐、缩放拖拽、网络高亮与点击缺陷定位坐标）。
 
 ---
 
@@ -47,48 +68,50 @@ flowchart LR
 
 ## 三、快速安装与使用
 
-### 1. 环境要求与安装
-仅需 **Python 3.10+**（Windows / macOS / Linux 通用，零第三方依赖）：
+### 1. 环境要求与 30 秒一键上手
+仅需 **Python 3.10+**（Windows / macOS / Linux 通用，**零第三方依赖**，无需配置 `PYTHONPATH`）：
 
 ```bash
-git clone https://github.com/<your-username>/eprj3-audit.git
-cd eprj3-audit
-
-# 方式 A：直接免安装运行（零网络依赖）
-PYTHONPATH=src python3 -m eprj3_audit --help
-
-# 方式 B：本地可编辑安装注册 eprj3-audit 命令
-pip install --no-build-isolation --no-deps -e .
+# 方式 A（推荐）：一行安装全局命令 eprj3-audit，直接拿你自己的 .eprj3 工程体检
+pip install git+https://github.com/47-tang/eprj3-audit.git
 eprj3-audit --help
+
+# 方式 B：克隆仓库后免安装直接运行（内含 4 套原创基准工程）
+git clone https://github.com/47-tang/eprj3-audit.git
+cd eprj3-audit
+python3 eprj3_audit_cli.py --help
 ```
+
+*(如在完全断网环境安装本地命令，可在仓库根目录执行 `pip install --no-build-isolation --no-deps -e .`。)*
 
 ### 2. 常用命令速查
 
 ```bash
 # 1) 工程概览（CRDT 重放 + 层数/板框/元件/BOM/变体统计）
-PYTHONPATH=src python3 -m eprj3_audit inspect examples/case1_esp32_usbc_4layer
+python3 eprj3_audit_cli.py inspect examples/case1_esp32_usbc_4layer
 
 # 2) 格式与跨原子引用完整性校验
-PYTHONPATH=src python3 -m eprj3_audit validate examples/case1_esp32_usbc_4layer --strict
+python3 eprj3_audit_cli.py validate examples/case1_esp32_usbc_4layer --strict
 
 # 3) 嘉立创 DFM + ERC + BOM + 原理图PCB一致性体检 + 交互式 HTML 报告
-PYTHONPATH=src python3 -m eprj3_audit audit examples/case2_dfm_defects_board \
+python3 eprj3_audit_cli.py audit examples/case2_dfm_defects_board \
   --profile auto --with-impedance --html /tmp/case2_before.html
 
 # 4) CRDT 安全自动修复（非破坏性输出至新目录并自动闭环复验）
-PYTHONPATH=src python3 -m eprj3_audit autofix examples/case2_dfm_defects_board \
+python3 eprj3_audit_cli.py autofix examples/case2_dfm_defects_board \
   --out /tmp/case2_fixed --stackup JLC04161H-3313
 
 # 5) 硬件语义级 Diff & ECO 报告（支持目录对比或 --git-range HEAD~1..HEAD）
-PYTHONPATH=src python3 -m eprj3_audit diff examples/case3_eco_diff_rev1 examples/case3_eco_diff_rev2 \
+python3 eprj3_audit_cli.py diff examples/case3_eco_diff_rev1 examples/case3_eco_diff_rev2 \
   --markdown /tmp/eco.md --html /tmp/diff.html
 
 # 6) 嘉立创标准叠层阻抗规划与板内高速网络核验
-PYTHONPATH=src python3 -m eprj3_audit impedance examples/case1_esp32_usbc_4layer --stackup JLC04161H-3313
+python3 eprj3_audit_cli.py impedance examples/case1_esp32_usbc_4layer --stackup JLC04161H-3313
 
 # 7) 探测本机嘉立创EDA专业版 CLI (lceda-pro / easyeda-pro) 与离线降级状态
-PYTHONPATH=src python3 -m eprj3_audit doctor
+python3 eprj3_audit_cli.py doctor
 ```
+*(若通过方式 A 安装了全局命令，将上面 `python3 eprj3_audit_cli.py` 直接替换为 `eprj3-audit` 即可。)*
 
 ---
 
@@ -155,6 +178,14 @@ PYTHONPATH=src python3 scripts/verify_official_samples.py <官方工程目录路
 1. **复杂异形圆弧板框与弧线间距**：当前 2D 间距引擎对直线段（`LINE`）、过孔（`VIA`）和矩形/圆角板框实现了精确解析几何计算；对高阶贝塞尔/复杂圆弧铜皮（`POUR` 内部挖空与 `ARC` 曲率）采用包围盒/弦段近似，最终流片前仍建议结合嘉立创 EDA 桌面端原生 DRC 与嘉立创 DFM 客户端做最终签核。
 2. **阻抗模型精度边界**：涂覆微带线与带状线解析公式对标嘉立创 Polar Si9000 参数，误差通常在 ±3%–5% 内，适用于前期规划、AI 选宽与快速审核；超高频（>10 GHz）或共面波导（CPWG）场景仍需使用 2D/3D 电磁场求解器精算。
 3. **自动修复安全边界**：`autofix` 刻意仅自动修复不改变布线拓扑的参数型缺陷（线宽、过孔/焊环、丝印、物理叠层 `LAYER_PHYS`），不强行做推挤改道或自动修改原理图连接，以保证回写后的 `.eprj3` 零电气破坏风险。
+
+---
+
+## 七、欢迎社区试用与 Issue 反馈
+
+非常欢迎正在使用嘉立创 EDA 专业版（`.eprj3`）的硬件开发者与 AI Agent 玩家拿自己的真实工程试跑 `eprj3-audit`：
+- 发现误报、漏报、特殊封装/异形板框解析问题，或有新的嘉立创 DFM 工艺规则需求，欢迎直接提交 **[GitHub Issue](https://github.com/47-tang/eprj3-audit/issues)** 或 PR；
+- 如果你通过 MCP / Agent Skill 在不同大模型宿主上跑通了实测案例，也欢迎在 Issue 中分享测试反馈，我们会持续迭代并同步更新兼容性矩阵与文档。
 
 ---
 

@@ -2,7 +2,7 @@
   {
     "case": "Case 1 (4层 ESP32-C3 USB-C 参考板)",
     "result": "PASS",
-    "metrics": "格式0错 | DFM 0错/1警 | 评分 97/100 | 90Ω USB差分误差≤5% | 耗时 4.9 ms"
+    "metrics": "格式0错 | DFM 0错/1警 | 评分 97/100 | 90Ω USB差分误差≤5% | 耗时 5.7 ms"
   },
   {
     "case": "Case 2 (8类缺陷板闭环修复)",

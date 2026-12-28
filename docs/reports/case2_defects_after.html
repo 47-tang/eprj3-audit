@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>eprj3-audit 工程质检报告 · case2_dfm_defects_board</title>
+  <style>
+:root {
+  --bg: #0b1120;
+  --panel: #111827;
+  --panel2: #0f172a;
+  --border: #1e293b;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --ok: #22c55e;
+  --warn: #f59e0b;
+  --err: #f43f5e;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+  line-height: 1.5;
+  padding: 20px 24px 36px;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+}
+.brand h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+.brand .sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.tag-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(56,189,248,0.12); color: #7dd3fc;
+  border: 1px solid rgba(56,189,248,0.35);
+  border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 600;
+}
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.kpi {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.kpi .label { font-size: 12px; color: var(--muted); }
+.kpi .val { font-size: 22px; font-weight: 700; margin-top: 2px; font-family: ui-monospace, Menlo, monospace; }
+.kpi .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.val.ok { color: var(--ok); }
+.val.warn { color: var(--warn); }
+.val.err { color: var(--err); }
+.val.accent { color: var(--accent); }
+.workspace {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+@media (max-width: 1100px) { .workspace { grid-template-columns: 1fr; } }
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.card-hd {
+  background: var(--panel2);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.card-hd h2 { font-size: 14px; font-weight: 600; }
+.toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; }
+.toolbar label { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); cursor: pointer; }
+.toolbar button, .toolbar input {
+  background: #1e293b; color: var(--text); border: 1px solid #334155;
+  border-radius: 6px; padding: 3px 8px; font-size: 12px;
+}
+.toolbar button { cursor: pointer; }
+.toolbar button:hover { background: #334155; }
+.svg-wrap {
+  position: relative;
+  height: 500px;
+  background: radial-gradient(circle at center, #0f172a 0%, #070b14 100%);
+  overflow: hidden;
+  cursor: grab;
+}
+.svg-wrap svg { width: 100%; height: 100%; display: block; }
+.finding-list {
+  height: 500px;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.finding {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  padding: 9px 11px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.finding:hover { background: #162033; }
+.finding.sev-error { border-left-color: var(--err); }
+.finding.sev-warning { border-left-color: var(--warn); }
+.finding.sev-info { border-left-color: var(--accent); }
+.finding .f-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; margin-bottom: 3px; }
+.badge {
+  display: inline-block; padding: 1px 6px; border-radius: 4px;
+  font-size: 10px; font-weight: 700; font-family: ui-monospace, monospace;
+}
+.badge.error { background: rgba(244,63,94,0.2); color: #fda4af; }
+.badge.warning { background: rgba(245,158,11,0.2); color: #fcd34d; }
+.badge.info { background: rgba(56,189,248,0.2); color: #7dd3fc; }
+.badge.pass { background: rgba(34,197,94,0.2); color: #86efac; }
+.badge.fix { background: rgba(16,185,129,0.18); color: #6ee7b7; }
+.finding .f-msg { color: #cbd5e1; margin-bottom: 4px; }
+.finding .f-meta { color: var(--muted); font-size: 11px; font-family: ui-monospace, monospace; }
+.lower-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 1100px) { .lower-grid { grid-template-columns: 1fr; } }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-weight: 600; background: var(--panel2); position: sticky; top: 0; }
+.table-scroll { max-height: 320px; overflow-y: auto; }
+.mono { font-family: ui-monospace, Menlo, monospace; }
+.muted { color: var(--muted); font-size: 12px; padding: 12px; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>eprj3-audit · 嘉立创 EDA 工程离线质检与 DFM 报告</h1>
+      <div class="sub">工程: <span class="mono">case2_dfm_defects_board</span> · 工艺档位: <span class="mono">jlc-4layer-standard</span> · 重放记录: 489 条 (解析 0.0 ms / 体检 0.5 ms)</div>
+    </div>
+    <div class="tag-pill">#嘉立创EDA AI生态热身赛</div>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="kpi"><div class="label">DFM 健康评分</div><div class="val err">54 / 100</div><div class="sub">高精密/需整改档</div></div>
+    <div class="kpi"><div class="label">发现项统计</div><div class="val err">4 错 / 2 警</div><div class="sub">提示 0 · 可自动修复 0 项</div></div>
+    <div class="kpi"><div class="label">板框与铜层</div><div class="val accent">4 层板</div><div class="sub">55.88 × 35.56 mm</div></div>
+    <div class="kpi"><div class="label">元件同步 (SCH / PCB)</div><div class="val">9 / 8</div><div class="sub">BOM 独立料号 8 种</div></div>
+    <div class="kpi"><div class="label">走线与过孔</div><div class="val">7 / 3</div><div class="sub">总铜线长 95.3 mm · 7 网络</div></div>
+    <div class="kpi"><div class="label">焊盘与同层间距冲突</div><div class="val err">2</div><div class="sub">总焊盘 33 个</div></div>
+  </section>
+
+  <section class="workspace">
+    <div class="card">
+      <div class="card-hd">
+        <h2>交互式 2D PCB 矢量视图（点击右侧隐患可自动定位）</h2>
+        <div class="toolbar">
+          <label><input type="checkbox" checked data-toggle-layer="cu-1"/><span style="color:#f43f5e">■</span> Top Layer</label><label><input type="checkbox" checked data-toggle-layer="cu-2"/><span style="color:#3b82f6">■</span> Bottom Layer</label><label><input type="checkbox" checked data-toggle-layer="cu-15"/><span style="color:#10b981">■</span> Inner1</label><label><input type="checkbox" checked data-toggle-layer="cu-16"/><span style="color:#a855f7">■</span> Inner2</label><label><input type="checkbox" checked data-toggle-layer="pads"/>焊盘</label><label><input type="checkbox" checked data-toggle-layer="vias"/>过孔</label><label><input type="checkbox" checked data-toggle-layer="silk"/>丝印</label><label><input type="checkbox" checked data-toggle-layer="dfm"/>DFM标记</label>
+          <input id="net-filter" type="text" placeholder="高亮网络名..." style="width:110px"/>
+          <button onclick="zoomSvg(0.8)">放大</button>
+          <button onclick="zoomSvg(1.25)">缩小</button>
+          <button onclick="resetSvg()">重置</button>
+        </div>
+      </div>
+      <div class="svg-wrap">
+        <svg id="pcb-svg" viewBox="-132.00 -132.00 2464.00 1664.00" xmlns="http://www.w3.org/2000/svg">
+          <g data-layer="outline"><polygon points="0.00,-0.00 2200.00,-0.00 2200.00,1400.00 0.00,1400.00" fill="#0c261c" fill-opacity="0.92" stroke="#fbbf24" stroke-width="10" stroke-linejoin="round"/></g>
+<g data-layer="pours"><rect x="20.00" y="20.00" width="2160.00" height="1360.00" fill="#10b981" fill-opacity="0.06" stroke="#10b981" stroke-opacity="0.25" stroke-width="4" stroke-dasharray="16,12"/></g>
+<g data-layer="cu-2"><line x1="400.00" y1="500.00" x2="1180.00" y2="500.00" stroke="#3b82f6" stroke-width="16.00" stroke-linecap="round" stroke-opacity="0.92" data-net="GND" data-atom="t200000000000007"/></g>
+<g data-layer="cu-1"><line x1="310.00" y1="760.00" x2="940.00" y2="800.00" stroke="#f43f5e" stroke-width="5.00" stroke-linecap="round" stroke-opacity="0.92" data-net="USB_DP" data-atom="t200000000000001"/><line x1="310.00" y1="720.00" x2="940.00" y2="740.00" stroke="#f43f5e" stroke-width="5.00" stroke-linecap="round" stroke-opacity="0.92" data-net="USB_DM" data-atom="t200000000000002"/><line x1="350.00" y1="8.00" x2="900.00" y2="8.00" stroke="#f43f5e" stroke-width="8.00" stroke-linecap="round" stroke-opacity="0.92" data-net="VBUS" data-atom="t200000000000003"/><line x1="1420.00" y1="620.00" x2="1780.00" y2="620.00" stroke="#f43f5e" stroke-width="6.00" stroke-linecap="round" stroke-opacity="0.92" data-net="I2C_SDA" data-atom="t200000000000004"/><line x1="1420.00" y1="628.00" x2="1780.00" y2="628.00" stroke="#f43f5e" stroke-width="6.00" stroke-linecap="round" stroke-opacity="0.92" data-net="I2C_SCL" data-atom="t200000000000005"/><line x1="600.00" y1="340.00" x2="940.00" y2="620.00" stroke="#f43f5e" stroke-width="14.00" stroke-linecap="round" stroke-opacity="0.92" data-net="3V3" data-atom="t200000000000006"/></g>
+<g data-layer="pads"><rect x="924.00" y="548.00" width="32.00" height="24.00" rx="2" transform="rotate(-0.0 940.00 560.00)" fill="#f59e0b" fill-opacity="0.92" data-net="GND" data-comp="U1"/><rect x="924.00" y="608.00" width="32.00" height="24.00" rx="2" transform="rotate(-0.0 940.00 620.00)" fill="#f59e0b" fill-opacity="0.92" data-net="3V3" data-comp="U1"/><rect x="924.00" y="668.00" width="32.00" height="24.00" rx="2" transform="rotate(-0.0 940.00 680.00)" fill="#f59e0b" fill-opacity="0.92" data-net="" data-comp="U1"/><rect x="924.00" y="728.00" width="32.00" height="24.00" rx="2" transform="rotate(-0.0 940.00 740.00)" fill="#f59e0b" fill-opacity="0.92" data-net="USB_DM" data-comp="U1"/><rect x="924.00" y="788.00" width="32.00" height="24.00" rx="2" transform="rotate(-0.0 940.00 800.00)" fill="#f59e0b" fill-opacity="0.92" data-net="USB_DP" data-comp="U1"/><rect x="1404.00" y="608.00" width="32.00" height="24.00" rx="2" transform="rotate(-0.0 1420.00 620.00)" fill="#f59e0b" fill-opacity="0.92" data-net="I2C_SDA" data-comp="U1"/><rect x="1404.00" y="668.00" width="32.00" height="24.00" rx="2" transform="rotate(-0.0 1420.00 680.00)" fill="#f59e0b" fill-opacity="0.92" data-net="I2C_SCL" data-comp="U1"/><rect x="1404.00" y="728.00" width="32.00" height="24.00" rx="2" transform="rotate(-0.0 1420.00 740.00)" fill="#f59e0b" fill-opacity="0.92" data-net="" data-comp="U1"/><rect x="1404.00" y="788.00" width="32.00" height="24.00" rx="2" transform="rotate(-0.0 1420.00 800.00)" fill="#f59e0b" fill-opacity="0.92" data-net="" data-comp="U1"/><rect x="1404.00" y="848.00" width="32.00" height="24.00" rx="2" transform="rotate(-0.0 1420.00 860.00)" fill="#f59e0b" fill-opacity="0.92" data-net="" data-comp="U1"/><rect x="297.00" y="616.00" width="26.00" height="48.00" rx="2" transform="rotate(-270.0 310.00 640.00)" fill="#f59e0b" fill-opacity="0.92" data-net="VBUS" data-comp="J1"/><rect x="297.00" y="656.00" width="26.00" height="48.00" rx="2" transform="rotate(-270.0 310.00 680.00)" fill="#f59e0b" fill-opacity="0.92" data-net="GND" data-comp="J1"/><rect x="301.00" y="696.00" width="18.00" height="48.00" rx="2" transform="rotate(-270.0 310.00 720.00)" fill="#f59e0b" fill-opacity="0.92" data-net="USB_DP" data-comp="J1"/><rect x="301.00" y="736.00" width="18.00" height="48.00" rx="2" transform="rotate(-270.0 310.00 760.00)" fill="#f59e0b" fill-opacity="0.92" data-net="USB_DM" data-comp="J1"/><rect x="300.00" y="776.00" width="20.00" height="48.00" rx="2" transform="rotate(-270.0 310.00 800.00)" fill="#f59e0b" fill-opacity="0.92" data-net="" data-comp="J1"/><rect x="300.00" y="816.00" width="20.00" height="48.00" rx="2" transform="rotate(-270.0 310.00 840.00)" fill="#f59e0b" fill-opacity="0.92" data-net="" data-comp="J1"/><rect x="511.00" y="274.00" width="24.00" height="42.00" rx="2" transform="rotate(-0.0 523.00 295.00)" fill="#f59e0b" fill-opacity="0.92" data-net="VBUS" data-comp="U2"/><rect x="548.00" y="274.00" width="24.00" height="42.00" rx="2" transform="rotate(-0.0 560.00 295.00)" fill="#f59e0b" fill-opacity="0.92" data-net="GND" data-comp="U2"/><rect x="585.00" y="274.00" width="24.00" height="42.00" rx="2" transform="rotate(-0.0 597.00 295.00)" fill="#f59e0b" fill-opacity="0.92" data-net="VBUS" data-comp="U2"/><rect x="585.00" y="364.00" width="24.00" height="42.00" rx="2" transform="rotate(-0.0 597.00 385.00)" fill="#f59e0b" fill-opacity="0.92" data-net="3V3" data-comp="U2"/><rect x="511.00" y="364.00" width="24.00" height="42.00" rx="2" transform="rotate(-0.0 523.00 385.00)" fill="#f59e0b" fill-opacity="0.92" data-net="3V3" data-comp="U2"/><rect x="1784.00" y="504.00" width="22.00" height="22.00" rx="2" transform="rotate(-0.0 1795.00 515.00)" fill="#f59e0b" fill-opacity="0.92" data-net="3V3" data-comp="U4"/><rect x="1784.00" y="594.00" width="22.00" height="22.00" rx="2" transform="rotate(-0.0 1795.00 605.00)" fill="#f59e0b" fill-opacity="0.92" data-net="GND" data-comp="U4"/><rect x="1874.00" y="504.00" width="22.00" height="22.00" rx="2" transform="rotate(-0.0 1885.00 515.00)" fill="#f59e0b" fill-opacity="0.92" data-net="I2C_SDA" data-comp="U4"/><rect x="1874.00" y="594.00" width="22.00" height="22.00" rx="2" transform="rotate(-0.0 1885.00 605.00)" fill="#f59e0b" fill-opacity="0.92" data-net="I2C_SCL" data-comp="U4"/><rect x="1574.00" y="382.00" width="32.00" height="36.00" rx="2" transform="rotate(-0.0 1590.00 400.00)" fill="#f59e0b" fill-opacity="0.92" data-net="3V3" data-comp="R3"/><rect x="1634.00" y="382.00" width="32.00" height="36.00" rx="2" transform="rotate(-0.0 1650.00 400.00)" fill="#f59e0b" fill-opacity="0.92" data-net="I2C_SDA" data-comp="R3"/><rect x="1574.00" y="502.00" width="32.00" height="36.00" rx="2" transform="rotate(-0.0 1590.00 520.00)" fill="#f59e0b" fill-opacity="0.92" data-net="3V3" data-comp="R4"/><rect x="1634.00" y="502.00" width="32.00" height="36.00" rx="2" transform="rotate(-0.0 1650.00 520.00)" fill="#f59e0b" fill-opacity="0.92" data-net="I2C_SCL" data-comp="R4"/><rect x="338.00" y="314.00" width="44.00" height="52.00" rx="2" transform="rotate(-0.0 360.00 340.00)" fill="#f59e0b" fill-opacity="0.92" data-net="VBUS" data-comp="C1"/><rect x="418.00" y="314.00" width="44.00" height="52.00" rx="2" transform="rotate(-0.0 440.00 340.00)" fill="#f59e0b" fill-opacity="0.92" data-net="GND" data-comp="C1"/><rect x="678.00" y="314.00" width="44.00" height="52.00" rx="2" transform="rotate(-0.0 700.00 340.00)" fill="#f59e0b" fill-opacity="0.92" data-net="3V3" data-comp="C2"/><rect x="758.00" y="314.00" width="44.00" height="52.00" rx="2" transform="rotate(-0.0 780.00 340.00)" fill="#f59e0b" fill-opacity="0.92" data-net="GND" data-comp="C2"/></g>
+<g data-layer="vias"><circle cx="700.00" cy="600.00" r="8.86" fill="#fde047" fill-opacity="0.92" data-net="GND" data-atom="v200000000000001"/><circle cx="700.00" cy="600.00" r="3.94" fill="#0b1120"/><circle cx="820.00" cy="480.00" r="8.86" fill="#fde047" fill-opacity="0.92" data-net="3V3" data-atom="v200000000000002"/><circle cx="820.00" cy="480.00" r="3.94" fill="#0b1120"/><circle cx="1400.00" cy="900.00" r="11.00" fill="#fde047" fill-opacity="0.92" data-net="GND" data-atom="v200000000000003"/><circle cx="1400.00" cy="900.00" r="6.00" fill="#0b1120"/></g>
+<g data-layer="silk"><text x="1180.00" y="670.00" fill="#f1f5f9" fill-opacity="0.82" font-size="38.0" font-family="ui-monospace,Menlo,monospace" text-anchor="middle" dominant-baseline="middle">U1</text><text x="220.00" y="670.00" fill="#f1f5f9" fill-opacity="0.82" font-size="38.0" font-family="ui-monospace,Menlo,monospace" text-anchor="middle" dominant-baseline="middle">J1</text><text x="560.00" y="270.00" fill="#f1f5f9" fill-opacity="0.82" font-size="38.0" font-family="ui-monospace,Menlo,monospace" text-anchor="middle" dominant-baseline="middle">U2</text><text x="1840.00" y="490.00" fill="#f1f5f9" fill-opacity="0.82" font-size="38.0" font-family="ui-monospace,Menlo,monospace" text-anchor="middle" dominant-baseline="middle">U4</text><text x="1620.00" y="330.00" fill="#f1f5f9" fill-opacity="0.82" font-size="38.0" font-family="ui-monospace,Menlo,monospace" text-anchor="middle" dominant-baseline="middle">R3</text><text x="1620.00" y="450.00" fill="#f1f5f9" fill-opacity="0.82" font-size="38.0" font-family="ui-monospace,Menlo,monospace" text-anchor="middle" dominant-baseline="middle">R4</text><text x="400.00" y="270.00" fill="#f1f5f9" fill-opacity="0.82" font-size="38.0" font-family="ui-monospace,Menlo,monospace" text-anchor="middle" dominant-baseline="middle">C1</text><text x="740.00" y="270.00" fill="#f1f5f9" fill-opacity="0.82" font-size="38.0" font-family="ui-monospace,Menlo,monospace" text-anchor="middle" dominant-baseline="middle">C2</text><text x="1150.00" y="140.00" fill="#f1f5f9" fill-opacity="0.82" font-size="32.0" font-family="ui-monospace,Menlo,monospace" text-anchor="middle" dominant-baseline="middle">DEFECT DEMO V0.1</text><text x="1620.00" y="640.00" fill="#f1f5f9" fill-opacity="0.82" font-size="32.0" font-family="ui-monospace,Menlo,monospace" text-anchor="middle" dominant-baseline="middle">I2C BUS</text></g>
+          <g data-layer="dfm"><g class="dfm-marker" data-idx="0"><circle cx="350.00" cy="8.00" r="54.9" fill="#f43f5e" fill-opacity="0.18" stroke="#f43f5e" stroke-width="5"/><circle cx="350.00" cy="8.00" r="18.3" fill="#f43f5e"/><title>[DFM-005] 走线距CNC 锣边安全距离不足: Top Layer 走线 t200000000000003 (网络 &#x27;VBUS&#x27;) 距板边仅 4.00 mil (0.102 mm)，低于CNC 锣边要求 11.81 mil (0.30 mm)。</title></g><g class="dfm-marker" data-idx="1"><circle cx="1600.00" cy="624.00" r="54.9" fill="#f43f5e" fill-opacity="0.18" stroke="#f43f5e" stroke-width="5"/><circle cx="1600.00" cy="624.00" r="18.3" fill="#f43f5e"/><title>[DFM-006] 同层异网走线间距不足: Top Layer 上网络 &#x27;I2C_SCL&#x27; (t200000000000004) 与 &#x27;I2C_SDA&#x27; (t200000000000005) 边沿间距仅 2.00 mil (0.051 mm)，低于 3.50 mil。</title></g><g class="dfm-marker" data-idx="2"><circle cx="820.00" cy="480.00" r="54.9" fill="#f43f5e" fill-opacity="0.18" stroke="#f43f5e" stroke-width="5"/><circle cx="820.00" cy="480.00" r="18.3" fill="#f43f5e"/><title>[DFM-006] 过孔与异网走线间距不足: Bottom Layer 上过孔 v200000000000002 (&#x27;3V3&#x27;) 与走线 t200000000000007 (&#x27;GND&#x27;) 边沿间距仅 3.14 mil (0.080 mm)，低于极限 3.50 mil。</title></g></g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <h2>DFM / ERC / BOM / 格式审查明细 (6 项)</h2>
+        <span class="muted" style="padding:0">点击条目聚焦坐标</span>
+      </div>
+      <div class="finding-list">
+        <div class="finding sev-error" onclick="focusPoint(350.00, 8.00)"><div class="f-top"><span><span class="badge error">ERROR</span> 走线距CNC 锣边安全距离不足</span></div><div class="f-msg">Top Layer 走线 t200000000000003 (网络 &#x27;VBUS&#x27;) 距板边仅 4.00 mil (0.102 mm)，低于CNC 锣边要求 11.81 mil (0.30 mm)。</div><div class="f-meta">DFM-005 · DFM · 实测: 4.00 mil (0.102 mm) · 标准: &gt;= 11.81 mil (0.30 mm) · ID: t200000000000003</div></div><div class="finding sev-error" onclick="focusPoint(1600.00, 624.00)"><div class="f-top"><span><span class="badge error">ERROR</span> 同层异网走线间距不足</span></div><div class="f-msg">Top Layer 上网络 &#x27;I2C_SCL&#x27; (t200000000000004) 与 &#x27;I2C_SDA&#x27; (t200000000000005) 边沿间距仅 2.00 mil (0.051 mm)，低于 3.50 mil。</div><div class="f-meta">DFM-006 · DFM · 实测: 2.00 mil (0.051 mm) · 标准: &gt;= 3.50 mil · ID: t200000000000004</div></div><div class="finding sev-error" onclick="focusPoint(820.00, 480.00)"><div class="f-top"><span><span class="badge error">ERROR</span> 过孔与异网走线间距不足</span></div><div class="f-msg">Bottom Layer 上过孔 v200000000000002 (&#x27;3V3&#x27;) 与走线 t200000000000007 (&#x27;GND&#x27;) 边沿间距仅 3.14 mil (0.080 mm)，低于极限 3.50 mil。</div><div class="f-meta">DFM-006 · DFM · 实测: 3.14 mil · 标准: &gt;= 3.50 mil · ID: v200000000000002</div></div><div class="finding sev-error"><div class="f-top"><span><span class="badge error">ERROR</span> 原理图器件未同步到 PCB</span></div><div class="f-msg">原理图器件 C5 (C-100nF-0603) 标记为转入 PCB，但在 PCB 中未找到。</div><div class="f-meta">ERC-002 · ERC · ID: c200000000000009</div></div><div class="finding sev-warning"><div class="f-top"><span><span class="badge warning">WARNING</span> 器件缺少有效立创商城编号 (LCSC Part)</span></div><div class="f-msg">器件 R4 (R-UNMATCHED) 立创编号=&#x27;空&#x27;，嘉立创 SMT 贴片下单时需手动匹配料号。</div><div class="f-meta">BOM-001 · BOM · 实测: (缺失) · 标准: C + 数字 (如 C25804) · ID: c200000000000006</div></div><div class="finding sev-warning"><div class="f-top"><span><span class="badge warning">WARNING</span> DOCHEAD uuid 格式非标准 16 位十六进制</span></div><div class="f-msg">文档段 doc[0] (SCH) 的 uuid=&#x27;s000000000000001&#x27; 不符合 16 位小写十六进制规范。</div><div class="f-meta">FMT-INVALID_UUID · FORMAT · 实测: s000000000000001 · 标准: 16 lowercase hex chars</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lower-grid">
+    
+        <div class="card">
+          <div class="card-hd">
+            <h2>嘉立创标准叠层与阻抗规划 · JLC04161H-3313 (1.60 mm)</h2>
+            <span class="muted" style="padding:0">嘉立创 4 层 1.6mm 标准阻抗叠层 (3313 介质 0.0994mm, Er=4.1, 推荐 USB/高速差分)</span>
+          </div>
+          <div style="padding:12px">
+            <svg viewBox="0 0 650 248" width="100%" style="max-width:650px;background:#0f172a;border-radius:8px;border:1px solid #1e293b"><rect x="16" y="14" width="380" height="14" rx="3" fill="#065f46" stroke="#34d399" stroke-width="1"/><text x="26" y="25.0" fill="#f8fafc" font-size="11" font-family="ui-monospace,monospace">Top Solder Mask</text><text x="410" y="25.0" fill="#cbd5e1" font-size="11" font-family="ui-monospace,monospace">0.0150 mm (0.59 mil) · Er=3.5</text><rect x="16" y="32" width="380" height="20" rx="3" fill="#d97706" stroke="#fbbf24" stroke-width="1"/><text x="26" y="46.0" fill="#f8fafc" font-size="11" font-family="ui-monospace,monospace">Top Layer (1oz)</text><text x="410" y="46.0" fill="#cbd5e1" font-size="11" font-family="ui-monospace,monospace">0.0350 mm (1.38 mil) · 1oz/0.5oz Cu</text><rect x="16" y="56" width="380" height="22" rx="3" fill="#1e293b" stroke="#475569" stroke-width="1"/><text x="26" y="71.0" fill="#f8fafc" font-size="11" font-family="ui-monospace,monospace">Prepreg 3313</text><text x="410" y="71.0" fill="#cbd5e1" font-size="11" font-family="ui-monospace,monospace">0.0994 mm (3.91 mil) · Er=4.1</text><rect x="16" y="82" width="380" height="20" rx="3" fill="#d97706" stroke="#fbbf24" stroke-width="1"/><text x="26" y="96.0" fill="#f8fafc" font-size="11" font-family="ui-monospace,monospace">Inner1 GND (0.5oz)</text><text x="410" y="96.0" fill="#cbd5e1" font-size="11" font-family="ui-monospace,monospace">0.0175 mm (0.69 mil) · 1oz/0.5oz Cu</text><rect x="16" y="106" width="380" height="34" rx="3" fill="#1e293b" stroke="#475569" stroke-width="1"/><text x="26" y="127.0" fill="#f8fafc" font-size="11" font-family="ui-monospace,monospace">Core FR4</text><text x="410" y="127.0" fill="#cbd5e1" font-size="11" font-family="ui-monospace,monospace">1.2650 mm (49.80 mil) · Er=4.6</text><rect x="16" y="144" width="380" height="20" rx="3" fill="#d97706" stroke="#fbbf24" stroke-width="1"/><text x="26" y="158.0" fill="#f8fafc" font-size="11" font-family="ui-monospace,monospace">Inner2 PWR (0.5oz)</text><text x="410" y="158.0" fill="#cbd5e1" font-size="11" font-family="ui-monospace,monospace">0.0175 mm (0.69 mil) · 1oz/0.5oz Cu</text><rect x="16" y="168" width="380" height="22" rx="3" fill="#1e293b" stroke="#475569" stroke-width="1"/><text x="26" y="183.0" fill="#f8fafc" font-size="11" font-family="ui-monospace,monospace">Prepreg 3313</text><text x="410" y="183.0" fill="#cbd5e1" font-size="11" font-family="ui-monospace,monospace">0.0994 mm (3.91 mil) · Er=4.1</text><rect x="16" y="194" width="380" height="20" rx="3" fill="#d97706" stroke="#fbbf24" stroke-width="1"/><text x="26" y="208.0" fill="#f8fafc" font-size="11" font-family="ui-monospace,monospace">Bottom Layer (1oz)</text><text x="410" y="208.0" fill="#cbd5e1" font-size="11" font-family="ui-monospace,monospace">0.0350 mm (1.38 mil) · 1oz/0.5oz Cu</text><rect x="16" y="218" width="380" height="14" rx="3" fill="#065f46" stroke="#34d399" stroke-width="1"/><text x="26" y="229.0" fill="#f8fafc" font-size="11" font-family="ui-monospace,monospace">Bottom Solder Mask</text><text x="410" y="229.0" fill="#cbd5e1" font-size="11" font-family="ui-monospace,monospace">0.0150 mm (0.59 mil) · Er=3.5</text></svg>
+            <div class="table-scroll" style="margin-top:12px">
+              <table>
+                <thead><tr><th>目标阻抗类型</th><th>目标值</th><th>推荐线宽</th><th>线距(mil)</th><th>工艺评估</th></tr></thead>
+                <tbody><tr><td>单端 50 Ω (RF / 时钟 / SPI)</td><td class='mono'>50 Ω</td><td class='mono'>6.62 mil (0.168 mm)</td><td class='mono'>-</td><td><span class='badge pass'>可量产</span></td></tr><tr><td>差分 90 Ω (USB 2.0 D+/D-)</td><td class='mono'>90 Ω</td><td class='mono'>6.04 mil (0.153 mm)</td><td class='mono'>5.0</td><td><span class='badge pass'>可量产</span></td></tr><tr><td>差分 100 Ω (Ethernet / MIPI / HDMI)</td><td class='mono'>100 Ω</td><td class='mono'>4.83 mil (0.123 mm)</td><td class='mono'>5.0</td><td><span class='badge pass'>可量产</span></td></tr></tbody>
+              </table>
+            </div>
+            <div class="table-scroll" style="margin-top:10px"><table><thead><tr><th>实测高速网络</th><th>模式</th><th>层别</th><th>实际/推荐线宽</th><th>估算阻抗(误差)</th><th>结论</th></tr></thead><tbody><tr><td class='mono'>USB_DM</td><td>DIFF</td><td>Top Layer</td><td class='mono'>5.0 / 6.04 mil</td><td class='mono'>98.47 Ω (+9.4%)</td><td><span class='badge pass'>PASS</span></td></tr><tr><td class='mono'>USB_DP</td><td>DIFF</td><td>Top Layer</td><td class='mono'>5.0 / 6.04 mil</td><td class='mono'>98.47 Ω (+9.4%)</td><td><span class='badge pass'>PASS</span></td></tr></tbody></table></div>
+          </div>
+        </div>
+        
+    <div class="card">
+      <div class="card-hd">
+        <h2>BOM 与立创商城料号汇总 (8 项)</h2>
+        <span class="muted" style="padding:0">含立创编号核验</span>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>立创编号</th><th>型号</th><th>封装</th><th>数量</th><th>位号</th></tr></thead>
+          <tbody><tr><td class='mono'>C15850</td><td>C-10uF-0805</td><td class='mono'>C0805</td><td class='mono'>2</td><td class='mono'>C1, C2</td></tr><tr><td class='mono'>C92489</td><td>BME280</td><td class='mono'>LGA-8-BME280</td><td class='mono'>1</td><td class='mono'>U4</td></tr><tr><td class='mono'>C14663</td><td>C-100nF-0603</td><td class='mono'>C0603</td><td class='mono'>1</td><td class='mono'>C5</td></tr><tr><td class='mono'>C2838502</td><td>ESP32-C3-MINI-1</td><td class='mono'>ESP32-C3-MINI</td><td class='mono'>1</td><td class='mono'>U1</td></tr><tr><td class='mono'>C82942</td><td>ME6211C33</td><td class='mono'>SOT-23-5</td><td class='mono'>1</td><td class='mono'>U2</td></tr><tr><td class='mono'>C25804</td><td>R-10k-0603</td><td class='mono'>R0603</td><td class='mono'>1</td><td class='mono'>R3</td></tr><tr><td class='mono'>缺失</td><td>R-UNMATCHED</td><td class='mono'>R0603</td><td class='mono'>1</td><td class='mono'>R4</td></tr><tr><td class='mono'>C165948</td><td>USB-C-16P</td><td class='mono'>USB-C-16P</td><td class='mono'>1</td><td class='mono'>J1</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  
+<script>
+(function() {
+  const svg = document.getElementById('pcb-svg');
+  if (!svg) return;
+  const origVB = svg.getAttribute('viewBox').split(' ').map(Number);
+  let vb = [...origVB];
+  const applyVB = () => svg.setAttribute('viewBox', vb.map(v => v.toFixed(2)).join(' '));
+
+  window.zoomSvg = (factor) => {
+    const cx = vb[0] + vb[2] / 2, cy = vb[1] + vb[3] / 2;
+    vb[2] *= factor; vb[3] *= factor;
+    vb[0] = cx - vb[2] / 2; vb[1] = cy - vb[3] / 2;
+    applyVB();
+  };
+  window.resetSvg = () => { vb = [...origVB]; applyVB(); };
+  window.focusPoint = (x, y) => {
+    const w = Math.min(origVB[2] * 0.35, 900);
+    const h = w * (origVB[3] / origVB[2]);
+    vb = [x - w / 2, y - h / 2, w, h];
+    applyVB();
+  };
+
+  let dragging = false, sx = 0, sy = 0, svb = null;
+  const wrap = svg.parentElement;
+  wrap.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    window.zoomSvg(e.deltaY > 0 ? 1.15 : 0.87);
+  }, { passive: false });
+  wrap.addEventListener('mousedown', (e) => { dragging = true; sx = e.clientX; sy = e.clientY; svb = [...vb]; });
+  window.addEventListener('mouseup', () => { dragging = false; });
+  window.addEventListener('mousemove', (e) => {
+    if (!dragging) return;
+    const rect = svg.getBoundingClientRect();
+    const dx = (e.clientX - sx) * (svb[2] / rect.width);
+    const dy = (e.clientY - sy) * (svb[3] / rect.height);
+    vb[0] = svb[0] - dx; vb[1] = svb[1] - dy;
+    applyVB();
+  });
+
+  document.querySelectorAll('[data-toggle-layer]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const target = cb.getAttribute('data-toggle-layer');
+      svg.querySelectorAll(`[data-layer="${target}"]`).forEach(el => {
+        el.style.display = cb.checked ? '' : 'none';
+      });
+    });
+  });
+
+  const netInput = document.getElementById('net-filter');
+  if (netInput) {
+    netInput.addEventListener('input', () => {
+      const q = netInput.value.trim().toLowerCase();
+      svg.querySelectorAll('[data-net]').forEach(el => {
+        if (!q) { el.style.opacity = ''; return; }
+        const n = (el.getAttribute('data-net') || '').toLowerCase();
+        el.style.opacity = n.includes(q) ? '1' : '0.12';
+      });
+    });
+  }
+})();
+</script>
+
+</body>
+</html>

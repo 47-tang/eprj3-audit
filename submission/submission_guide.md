@@ -51,7 +51,7 @@
 cd /Users/tangsiqi/Documents/Antigravity/eprj3-audit
 
 # 可选：把提交作者改成你自己的 GitHub 名字与邮箱（保留所有 12 个连续 Commit）
-git remote add origin https://github.com/<你的GitHub用户名>/eprj3-audit.git
+git remote add origin https://github.com/47-tang/eprj3-audit.git
 git push -u origin main
 ```
 
@@ -79,7 +79,7 @@ git push -u origin main
   5. 多页原理图 + 装配变体 + 异常截断/悬空引用/CRDT 冲突容错与无桌面端降级演示；
   6. 标准 stdio MCP Server（7 个工具）+ Agent Skill + GitHub Actions CI 集成。
 
-  开源仓库（MIT）：https://github.com/<你的GitHub用户名>/eprj3-audit
+  开源仓库（MIT）：https://github.com/47-tang/eprj3-audit
   ```
 
 ---
@@ -89,7 +89,7 @@ git push -u origin main
 待立项审核通过后，回到 `https://oshwhub.com/activities/ai-hardware-tool-ecosystem` 点击 **「提交作品」**：
 
 - **项目名称**：`eprj3-audit：工程质检与语义Diff工具`
-- **GitHub 公开仓库地址**：`https://github.com/<你的GitHub用户名>/eprj3-audit`
+- **GitHub 公开仓库地址**：`https://github.com/47-tang/eprj3-audit`
 - **项目演示视频**：粘贴你在 B站 / 小红书 / 抖音 发布后的公开视频链接
 - **立项目标完成情况简述**（直接复制）：
   ```

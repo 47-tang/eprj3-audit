@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>eprj3-audit 硬件语义 Diff · case3_eco_diff_rev1 → case3_eco_diff_rev2</title>
+  <style>
+:root {
+  --bg: #0b1120;
+  --panel: #111827;
+  --panel2: #0f172a;
+  --border: #1e293b;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --ok: #22c55e;
+  --warn: #f59e0b;
+  --err: #f43f5e;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+  line-height: 1.5;
+  padding: 20px 24px 36px;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+}
+.brand h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+.brand .sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.tag-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(56,189,248,0.12); color: #7dd3fc;
+  border: 1px solid rgba(56,189,248,0.35);
+  border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 600;
+}
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.kpi {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.kpi .label { font-size: 12px; color: var(--muted); }
+.kpi .val { font-size: 22px; font-weight: 700; margin-top: 2px; font-family: ui-monospace, Menlo, monospace; }
+.kpi .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.val.ok { color: var(--ok); }
+.val.warn { color: var(--warn); }
+.val.err { color: var(--err); }
+.val.accent { color: var(--accent); }
+.workspace {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+@media (max-width: 1100px) { .workspace { grid-template-columns: 1fr; } }
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.card-hd {
+  background: var(--panel2);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.card-hd h2 { font-size: 14px; font-weight: 600; }
+.toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; }
+.toolbar label { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); cursor: pointer; }
+.toolbar button, .toolbar input {
+  background: #1e293b; color: var(--text); border: 1px solid #334155;
+  border-radius: 6px; padding: 3px 8px; font-size: 12px;
+}
+.toolbar button { cursor: pointer; }
+.toolbar button:hover { background: #334155; }
+.svg-wrap {
+  position: relative;
+  height: 500px;
+  background: radial-gradient(circle at center, #0f172a 0%, #070b14 100%);
+  overflow: hidden;
+  cursor: grab;
+}
+.svg-wrap svg { width: 100%; height: 100%; display: block; }
+.finding-list {
+  height: 500px;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.finding {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  padding: 9px 11px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.finding:hover { background: #162033; }
+.finding.sev-error { border-left-color: var(--err); }
+.finding.sev-warning { border-left-color: var(--warn); }
+.finding.sev-info { border-left-color: var(--accent); }
+.finding .f-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; margin-bottom: 3px; }
+.badge {
+  display: inline-block; padding: 1px 6px; border-radius: 4px;
+  font-size: 10px; font-weight: 700; font-family: ui-monospace, monospace;
+}
+.badge.error { background: rgba(244,63,94,0.2); color: #fda4af; }
+.badge.warning { background: rgba(245,158,11,0.2); color: #fcd34d; }
+.badge.info { background: rgba(56,189,248,0.2); color: #7dd3fc; }
+.badge.pass { background: rgba(34,197,94,0.2); color: #86efac; }
+.badge.fix { background: rgba(16,185,129,0.18); color: #6ee7b7; }
+.finding .f-msg { color: #cbd5e1; margin-bottom: 4px; }
+.finding .f-meta { color: var(--muted); font-size: 11px; font-family: ui-monospace, monospace; }
+.lower-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 1100px) { .lower-grid { grid-template-columns: 1fr; } }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-weight: 600; background: var(--panel2); position: sticky; top: 0; }
+.table-scroll { max-height: 320px; overflow-y: auto; }
+.mono { font-family: ui-monospace, Menlo, monospace; }
+.muted { color: var(--muted); font-size: 12px; padding: 12px; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>eprj3-audit · 硬件工程语义级 Diff & ECO 变更审查报告</h1>
+      <div class="sub"><span class="mono">case3_eco_diff_rev1</span> → <span class="mono">case3_eco_diff_rev2</span> · 绿=新增 / 红虚线=删除 / 橙=换型或位移</div>
+    </div>
+    <div class="tag-pill">#嘉立创EDA AI生态热身赛</div>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="kpi"><div class="label">原始文本差异 vs 语义 ECO</div><div class="val accent">481 → 24</div><div class="sub">20.0× 降噪</div></div>
+    <div class="kpi"><div class="label">DFM 健康评分演变</div><div class="val ok">78 → 81</div><div class="sub">变化 +3 分</div></div>
+    <div class="kpi"><div class="label">器件增/删/换/移</div><div class="val">+2 / -1 / ~2 / ⇄3</div><div class="sub">BOM 变化 7 条</div></div>
+    <div class="kpi"><div class="label">DFM 风险回归 / 修复</div><div class="val err">+1 / -1</div><div class="sub">存量未变 2 项</div></div>
+    <div class="kpi"><div class="label">走线 / 过孔变化</div><div class="val">+1 / +1</div><div class="sub">网络 +1 / -2</div></div>
+  </section>
+
+  <section class="workspace">
+    <div class="card">
+      <div class="card-hd">
+        <h2>可视化版图差异叠加视图</h2>
+        <div class="toolbar">
+          <span style="color:#22c55e">■ 新增</span>
+          <span style="color:#f43f5e">■ 删除</span>
+          <span style="color:#f59e0b">■ 位移/修改</span>
+          <button onclick="zoomSvg(0.8)">放大</button>
+          <button onclick="zoomSvg(1.25)">缩小</button>
+          <button onclick="resetSvg()">重置</button>
+        </div>
+      </div>
+      <div class="svg-wrap">
+        <svg id="pcb-svg" viewBox="-129.90 -129.90 2424.80 1637.80" xmlns="http://www.w3.org/2000/svg">
+          <g data-layer="outline"><polygon points="0.00,-0.00 2165.00,-0.00 2165.00,1378.00 0.00,1378.00" fill="#0c261c" fill-opacity="0.92" stroke="#fbbf24" stroke-width="10" stroke-linejoin="round"/></g>
+<g data-layer="cu-2"><line x1="1460.00" y1="740.00" x2="1730.00" y2="1120.00" stroke="#3b82f6" stroke-width="8.00" stroke-linecap="round" stroke-opacity="0.28" data-net="DBG_TX" data-atom="t300000000000009"/></g>
+<g data-layer="cu-1"><line x1="310.00" y1="620.00" x2="543.00" y2="275.00" stroke="#f43f5e" stroke-width="16.00" stroke-linecap="round" stroke-opacity="0.28" data-net="VBUS" data-atom="t300000000000001"/><line x1="617.00" y1="365.00" x2="980.00" y2="560.00" stroke="#f43f5e" stroke-width="14.00" stroke-linecap="round" stroke-opacity="0.28" data-net="3V3" data-atom="t300000000000002"/><line x1="310.00" y1="700.00" x2="503.00" y2="635.00" stroke="#f43f5e" stroke-width="5.50" stroke-linecap="round" stroke-opacity="0.28" data-net="USB_DP" data-atom="t300000000000003"/><line x1="577.00" y1="725.00" x2="980.00" y2="740.00" stroke="#f43f5e" stroke-width="5.50" stroke-linecap="round" stroke-opacity="0.28" data-net="USB_DP" data-atom="t300000000000007"/><line x1="310.00" y1="660.00" x2="577.00" y2="635.00" stroke="#f43f5e" stroke-width="5.50" stroke-linecap="round" stroke-opacity="0.28" data-net="USB_DM" data-atom="t300000000000004"/><line x1="577.00" y1="635.00" x2="980.00" y2="680.00" stroke="#f43f5e" stroke-width="5.50" stroke-linecap="round" stroke-opacity="0.28" data-net="USB_DM" data-atom="t300000000000008"/></g>
+<g data-layer="pads"><rect x="964.00" y="488.00" width="32.00" height="24.00" rx="2" transform="rotate(-0.0 980.00 500.00)" fill="#f59e0b" fill-opacity="0.28" data-net="GND" data-comp="U1"/><rect x="964.00" y="548.00" width="32.00" height="24.00" rx="2" transform="rotate(-0.0 980.00 560.00)" fill="#f59e0b" fill-opacity="0.28" data-net="3V3" data-comp="U1"/><rect x="964.00" y="608.00" width="32.00" height="24.00" rx="2" transform="rotate(-0.0 980.00 620.00)" fill="#f59e0b" fill-opacity="0.28" data-net="" data-comp="U1"/><rect x="964.00" y="668.00" width="32.00" height="24.00" rx="2" transform="rotate(-0.0 980.00 680.00)" fill="#f59e0b" fill-opacity="0.28" data-net="USB_DM" data-comp="U1"/><rect x="964.00" y="728.00" width="32.00" height="24.00" rx="2" transform="rotate(-0.0 980.00 740.00)" fill="#f59e0b" fill-opacity="0.28" data-net="USB_DP" data-comp="U1"/><rect x="1444.00" y="548.00" width="32.00" height="24.00" rx="2" transform="rotate(-0.0 1460.00 560.00)" fill="#f59e0b" fill-opacity="0.28" data-net="" data-comp="U1"/><rect x="1444.00" y="608.00" width="32.00" height="24.00" rx="2" transform="rotate(-0.0 1460.00 620.00)" fill="#f59e0b" fill-opacity="0.28" data-net="" data-comp="U1"/><rect x="1444.00" y="668.00" width="32.00" height="24.00" rx="2" transform="rotate(-0.0 1460.00 680.00)" fill="#f59e0b" fill-opacity="0.28" data-net="" data-comp="U1"/><rect x="1444.00" y="728.00" width="32.00" height="24.00" rx="2" transform="rotate(-0.0 1460.00 740.00)" fill="#f59e0b" fill-opacity="0.28" data-net="DBG_TX" data-comp="U1"/><rect x="1444.00" y="788.00" width="32.00" height="24.00" rx="2" transform="rotate(-0.0 1460.00 800.00)" fill="#f59e0b" fill-opacity="0.28" data-net="" data-comp="U1"/><rect x="297.00" y="556.00" width="26.00" height="48.00" rx="2" transform="rotate(-270.0 310.00 580.00)" fill="#f59e0b" fill-opacity="0.28" data-net="VBUS" data-comp="J1"/><rect x="297.00" y="596.00" width="26.00" height="48.00" rx="2" transform="rotate(-270.0 310.00 620.00)" fill="#f59e0b" fill-opacity="0.28" data-net="GND" data-comp="J1"/><rect x="301.00" y="636.00" width="18.00" height="48.00" rx="2" transform="rotate(-270.0 310.00 660.00)" fill="#f59e0b" fill-opacity="0.28" data-net="USB_DP" data-comp="J1"/><rect x="301.00" y="676.00" width="18.00" height="48.00" rx="2" transform="rotate(-270.0 310.00 700.00)" fill="#f59e0b" fill-opacity="0.28" data-net="USB_DM" data-comp="J1"/><rect x="300.00" y="716.00" width="20.00" height="48.00" rx="2" transform="rotate(-270.0 310.00 740.00)" fill="#f59e0b" fill-opacity="0.28" data-net="" data-comp="J1"/><rect x="300.00" y="756.00" width="20.00" height="48.00" rx="2" transform="rotate(-270.0 310.00 780.00)" fill="#f59e0b" fill-opacity="0.28" data-net="" data-comp="J1"/><rect x="531.00" y="254.00" width="24.00" height="42.00" rx="2" transform="rotate(-0.0 543.00 275.00)" fill="#f59e0b" fill-opacity="0.28" data-net="VBUS" data-comp="U2"/><rect x="568.00" y="254.00" width="24.00" height="42.00" rx="2" transform="rotate(-0.0 580.00 275.00)" fill="#f59e0b" fill-opacity="0.28" data-net="GND" data-comp="U2"/><rect x="605.00" y="254.00" width="24.00" height="42.00" rx="2" transform="rotate(-0.0 617.00 275.00)" fill="#f59e0b" fill-opacity="0.28" data-net="VBUS" data-comp="U2"/><rect x="605.00" y="344.00" width="24.00" height="42.00" rx="2" transform="rotate(-0.0 617.00 365.00)" fill="#f59e0b" fill-opacity="0.28" data-net="3V3" data-comp="U2"/><rect x="531.00" y="344.00" width="24.00" height="42.00" rx="2" transform="rotate(-0.0 543.00 365.00)" fill="#f59e0b" fill-opacity="0.28" data-net="3V3" data-comp="U2"/><rect x="844.00" y="1062.00" width="32.00" height="36.00" rx="2" transform="rotate(-90.0 860.00 1080.00)" fill="#f59e0b" fill-opacity="0.28" data-net="3V3" data-comp="R2"/><rect x="844.00" y="1002.00" width="32.00" height="36.00" rx="2" transform="rotate(-90.0 860.00 1020.00)" fill="#f59e0b" fill-opacity="0.28" data-net="EN" data-comp="R2"/><rect x="338.00" y="294.00" width="44.00" height="52.00" rx="2" transform="rotate(-0.0 360.00 320.00)" fill="#f59e0b" fill-opacity="0.28" data-net="VBUS" data-comp="C1"/><rect x="418.00" y="294.00" width="44.00" height="52.00" rx="2" transform="rotate(-0.0 440.00 320.00)" fill="#f59e0b" fill-opacity="0.28" data-net="GND" data-comp="C1"/><rect x="1597.00" y="1087.00" width="66.00" height="66.00" rx="2" transform="rotate(-0.0 1630.00 1120.00)" fill="#eab308" fill-opacity="0.28" data-net="3V3" data-comp="J2"/><circle cx="1630.00" cy="1120.00" r="20.00" fill="#0b1120"/><rect x="1697.00" y="1087.00" width="66.00" height="66.00" rx="2" transform="rotate(-0.0 1730.00 1120.00)" fill="#eab308" fill-opacity="0.28" data-net="DBG_TX" data-comp="J2"/><circle cx="1730.00" cy="1120.00" r="20.00" fill="#0b1120"/><rect x="1797.00" y="1087.00" width="66.00" height="66.00" rx="2" transform="rotate(-0.0 1830.00 1120.00)" fill="#eab308" fill-opacity="0.28" data-net="SPI_SCK" data-comp="J2"/><circle cx="1830.00" cy="1120.00" r="20.00" fill="#0b1120"/><rect x="1897.00" y="1087.00" width="66.00" height="66.00" rx="2" transform="rotate(-0.0 1930.00 1120.00)" fill="#eab308" fill-opacity="0.28" data-net="GND" data-comp="J2"/><circle cx="1930.00" cy="1120.00" r="20.00" fill="#0b1120"/><rect x="492.00" y="615.00" width="22.00" height="40.00" rx="2" transform="rotate(-0.0 503.00 635.00)" fill="#f59e0b" fill-opacity="0.28" data-net="USB_DP" data-comp="U3"/><rect x="529.00" y="615.00" width="22.00" height="40.00" rx="2" transform="rotate(-0.0 540.00 635.00)" fill="#f59e0b" fill-opacity="0.28" data-net="GND" data-comp="U3"/><rect x="566.00" y="615.00" width="22.00" height="40.00" rx="2" transform="rotate(-0.0 577.00 635.00)" fill="#f59e0b" fill-opacity="0.28" data-net="USB_DM" data-comp="U3"/><rect x="566.00" y="705.00" width="22.00" height="40.00" rx="2" transform="rotate(-0.0 577.00 725.00)" fill="#f59e0b" fill-opacity="0.28" data-net="USB_DM" data-comp="U3"/><rect x="529.00" y="705.00" width="22.00" height="40.00" rx="2" transform="rotate(-0.0 540.00 725.00)" fill="#f59e0b" fill-opacity="0.28" data-net="VBUS" data-comp="U3"/><rect x="492.00" y="705.00" width="22.00" height="40.00" rx="2" transform="rotate(-0.0 503.00 725.00)" fill="#f59e0b" fill-opacity="0.28" data-net="USB_DP" data-comp="U3"/><rect x="714.00" y="302.00" width="32.00" height="36.00" rx="2" transform="rotate(-0.0 730.00 320.00)" fill="#f59e0b" fill-opacity="0.28" data-net="3V3" data-comp="C6"/><rect x="774.00" y="302.00" width="32.00" height="36.00" rx="2" transform="rotate(-0.0 790.00 320.00)" fill="#f59e0b" fill-opacity="0.28" data-net="GND" data-comp="C6"/></g>
+<g data-layer="vias"><circle cx="520.00" cy="480.00" r="11.00" fill="#fde047" fill-opacity="0.28" data-net="GND" data-atom="v300000000000001"/><circle cx="520.00" cy="480.00" r="6.00" fill="#0b1120"/><circle cx="540.00" cy="820.00" r="11.00" fill="#fde047" fill-opacity="0.28" data-net="GND" data-atom="v300000000000003"/><circle cx="540.00" cy="820.00" r="6.00" fill="#0b1120"/><circle cx="1520.00" cy="820.00" r="11.00" fill="#fde047" fill-opacity="0.28" data-net="DBG_TX" data-atom="v300000000000004"/><circle cx="1520.00" cy="820.00" r="6.00" fill="#0b1120"/></g>
+          <g data-layer="diff-overlay"><line x1="310.00" y1="620.00" x2="543.00" y2="275.00" stroke="#f59e0b" stroke-width="16.00" stroke-linecap="round" data-net="VBUS"/><line x1="617.00" y1="365.00" x2="980.00" y2="560.00" stroke="#f59e0b" stroke-width="14.00" stroke-linecap="round" data-net="3V3"/><line x1="310.00" y1="700.00" x2="503.00" y2="635.00" stroke="#f59e0b" stroke-width="5.50" stroke-linecap="round" data-net="USB_DP"/><line x1="577.00" y1="725.00" x2="980.00" y2="740.00" stroke="#22c55e" stroke-width="5.50" stroke-linecap="round" data-net="USB_DP"/><line x1="310.00" y1="660.00" x2="577.00" y2="635.00" stroke="#f59e0b" stroke-width="5.50" stroke-linecap="round" data-net="USB_DM"/><line x1="577.00" y1="635.00" x2="980.00" y2="680.00" stroke="#22c55e" stroke-width="5.50" stroke-linecap="round" data-net="USB_DM"/><line x1="1460.00" y1="740.00" x2="1730.00" y2="1120.00" stroke="#22c55e" stroke-width="8.00" stroke-linecap="round" data-net="DBG_TX"/><line x1="1360.00" y1="740.00" x2="1570.00" y2="1120.00" stroke="#f43f5e" stroke-width="8.00" stroke-dasharray="12,8" stroke-linecap="round" data-net="UART_TX"/><line x1="950.00" y1="1080.00" x2="1120.00" y2="1080.00" stroke="#f43f5e" stroke-width="8.00" stroke-dasharray="12,8" stroke-linecap="round" data-net="LEGACY_OPT"/><circle cx="760.00" cy="320.00" r="42" fill="#22c55e" fill-opacity="0.22" stroke="#22c55e" stroke-width="6"/><text x="760.00" y="268.00" fill="#86efac" font-size="38" font-weight="700" text-anchor="middle">+C6</text><circle cx="540.00" cy="680.00" r="42" fill="#22c55e" fill-opacity="0.22" stroke="#22c55e" stroke-width="6"/><text x="540.00" y="628.00" fill="#86efac" font-size="38" font-weight="700" text-anchor="middle">+U3</text><circle cx="920.00" cy="1080.00" r="42" fill="#f43f5e" fill-opacity="0.22" stroke="#f43f5e" stroke-width="6" stroke-dasharray="10,6"/><text x="920.00" y="1028.00" fill="#fda4af" font-size="38" font-weight="700" text-anchor="middle">-R5</text><line x1="1620.00" y1="1120.00" x2="1780.00" y2="1120.00" stroke="#f59e0b" stroke-width="8" stroke-dasharray="10,6"/><circle cx="1620.00" cy="1120.00" r="22" fill="none" stroke="#f59e0b" stroke-width="5"/><circle cx="1780.00" cy="1120.00" r="34" fill="#f59e0b" fill-opacity="0.25" stroke="#f59e0b" stroke-width="6"/><text x="1780.00" y="1074.00" fill="#fcd34d" font-size="36" font-weight="700" text-anchor="middle">⇄J2</text><line x1="680.00" y1="960.00" x2="860.00" y2="1050.00" stroke="#f59e0b" stroke-width="8" stroke-dasharray="10,6"/><circle cx="680.00" cy="960.00" r="22" fill="none" stroke="#f59e0b" stroke-width="5"/><circle cx="860.00" cy="1050.00" r="34" fill="#f59e0b" fill-opacity="0.25" stroke="#f59e0b" stroke-width="6"/><text x="860.00" y="1004.00" fill="#fcd34d" font-size="36" font-weight="700" text-anchor="middle">⇄R2</text><line x1="1120.00" y1="680.00" x2="1220.00" y2="680.00" stroke="#f59e0b" stroke-width="8" stroke-dasharray="10,6"/><circle cx="1120.00" cy="680.00" r="22" fill="none" stroke="#f59e0b" stroke-width="5"/><circle cx="1220.00" cy="680.00" r="34" fill="#f59e0b" fill-opacity="0.25" stroke="#f59e0b" stroke-width="6"/><text x="1220.00" y="634.00" fill="#fcd34d" font-size="36" font-weight="700" text-anchor="middle">⇄U1</text><rect x="178.00" y="638.00" width="84" height="84" rx="10" fill="#f59e0b" fill-opacity="0.18" stroke="#fbbf24" stroke-width="6"/><text x="220.00" y="750.00" fill="#fde68a" font-size="34" font-weight="700" text-anchor="middle">~J1</text><rect x="538.00" y="278.00" width="84" height="84" rx="10" fill="#f59e0b" fill-opacity="0.18" stroke="#fbbf24" stroke-width="6"/><text x="580.00" y="390.00" fill="#fde68a" font-size="34" font-weight="700" text-anchor="middle">~U2</text></g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><h2>语义级 ECO 变更与 DFM 对比 (10 项)</h2></div>
+      <div class="finding-list"><div class="finding" style="border-left-color:#22c55e" onclick="focusPoint(760.00,320.00)"><div class="f-top"><span><span class="badge pass">新增器件</span> C6</span><span class="mono">C14663</span></div><div class="f-msg">C-100nF-0603 (C0603) · Top Layer</div></div><div class="finding" style="border-left-color:#22c55e" onclick="focusPoint(540.00,680.00)"><div class="f-top"><span><span class="badge pass">新增器件</span> U3</span><span class="mono">C7519</span></div><div class="f-msg">USBLC6-2SC6 (SOT-23-6) · Top Layer</div></div><div class="finding sev-error" onclick="focusPoint(920.00,1080.00)"><div class="f-top"><span><span class="badge error">删除器件</span> R5</span><span class="mono">C25804</span></div><div class="f-msg">R-10k-0603 (R0603)</div></div><div class="finding sev-warning" onclick="focusPoint(220.00,680.00)"><div class="f-top"><span><span class="badge warning">换型/改封装</span> J1</span></div><div class="f-msg">device_name: MICRO-USB-5P → USB-C-16P；footprint: MICRO-USB → USB-C-16P；supplier_part: C404969 → C165948</div></div><div class="finding sev-warning" onclick="focusPoint(580.00,320.00)"><div class="f-top"><span><span class="badge warning">换型/改封装</span> U2</span></div><div class="f-msg">device_name: AMS1117-3.3 → ME6211C33；footprint: SOT-223 → SOT-23-5；supplier_part: C6186 → C82942</div></div><div class="finding sev-warning" onclick="focusPoint(1780.00,1120.00)"><div class="f-top"><span><span class="badge warning">布局位移</span> J2</span><span class="mono">4.064 mm</span></div><div class="f-msg">(1620.0, -1120.0) → (1780.0, -1120.0) · 0.0°→0.0°</div></div><div class="finding sev-warning" onclick="focusPoint(860.00,1050.00)"><div class="f-top"><span><span class="badge warning">布局位移</span> R2</span><span class="mono">5.112 mm</span></div><div class="f-msg">(680.0, -960.0) → (860.0, -1050.0) · 0.0°→90.0°</div></div><div class="finding sev-warning" onclick="focusPoint(1220.00,680.00)"><div class="f-top"><span><span class="badge warning">布局位移</span> U1</span><span class="mono">2.54 mm</span></div><div class="f-msg">(1120.0, -680.0) → (1220.0, -680.0) · 0.0°→0.0°</div></div><div class="finding" style="border-left-color:#22c55e"><div class="f-top"><span><span class="badge pass">DFM 已修复</span> DFM-001 走线宽度低于嘉立创工艺极限</span></div><div class="f-msg">Top Layer 走线 t300000000000001 (网络 &#x27;VBUS&#x27;) 线宽 3.20 mil (0.081 mm) 低于极限 3.50 mil。</div></div><div class="finding sev-error"><div class="f-top"><span><span class="badge error">DFM 新回归</span> DFM-006 同层异网走线间距不足</span></div><div class="f-msg">Top Layer 上网络 &#x27;USB_DM&#x27; (t300000000000003) 与 &#x27;USB_DP&#x27; (t300000000000004) 边沿间距仅 -5.50 mil (-0.140 mm)，低于 3.50 mil。</div></div></div>
+    </div>
+  </section>
+
+  <section class="lower-grid">
+    <div class="card">
+      <div class="card-hd"><h2>BOM 物料变化明细</h2></div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>状态</th><th>立创编号</th><th>型号</th><th>封装</th><th>用量变化</th></tr></thead>
+          <tbody><tr><td><span class='badge pass'>ADDED</span></td><td class='mono'>C14663</td><td>C-100nF-0603</td><td class='mono'>C0603</td><td class='mono'>0 → 1 (+1)</td></tr><tr><td><span class='badge pass'>ADDED</span></td><td class='mono'>C165948</td><td>USB-C-16P</td><td class='mono'>USB-C-16P</td><td class='mono'>0 → 1 (+1)</td></tr><tr><td><span class='badge warning'>QTY_CHANGED</span></td><td class='mono'>C25804</td><td>R-10k-0603</td><td class='mono'>R0603</td><td class='mono'>2 → 1 (-1)</td></tr><tr><td><span class='badge error'>REMOVED</span></td><td class='mono'>C404969</td><td>MICRO-USB-5P</td><td class='mono'>MICRO-USB</td><td class='mono'>1 → 0 (-1)</td></tr><tr><td><span class='badge error'>REMOVED</span></td><td class='mono'>C6186</td><td>AMS1117-3.3</td><td class='mono'>SOT-223</td><td class='mono'>1 → 0 (-1)</td></tr><tr><td><span class='badge pass'>ADDED</span></td><td class='mono'>C7519</td><td>USBLC6-2SC6</td><td class='mono'>SOT-23-6</td><td class='mono'>0 → 1 (+1)</td></tr><tr><td><span class='badge pass'>ADDED</span></td><td class='mono'>C82942</td><td>ME6211C33</td><td class='mono'>SOT-23-5</td><td class='mono'>0 → 1 (+1)</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><h2>网络走线长度与线宽变化</h2></div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>网络</th><th>总长变化</th><th>最小线宽</th><th>过孔变化</th></tr></thead>
+          <tbody><tr><td class='mono'>3V3</td><td class='mono'>7.935 → 10.466 (+2.53 mm)</td><td class='mono'>12.0 → 14.0 mil</td><td class='mono'>+0</td></tr><tr><td class='mono'>DBG_TX</td><td class='mono'>0.0 → 11.84 (+11.84 mm)</td><td class='mono'>0.0 → 8.0 mil</td><td class='mono'>+1</td></tr><tr><td class='mono'>GND</td><td class='mono'>0 → 0 (+0.00 mm)</td><td class='mono'>0.0 → 0.0 mil</td><td class='mono'>+1</td></tr><tr><td class='mono'>LEGACY_OPT</td><td class='mono'>4.318 → 0.0 (-4.32 mm)</td><td class='mono'>8.0 → 0.0 mil</td><td class='mono'>+0</td></tr><tr><td class='mono'>UART_TX</td><td class='mono'>11.028 → 0.0 (-11.03 mm)</td><td class='mono'>8.0 → 0.0 mil</td><td class='mono'>-1</td></tr><tr><td class='mono'>USB_DM</td><td class='mono'>14.752 → 17.111 (+2.36 mm)</td><td class='mono'>8.0 → 5.5 mil</td><td class='mono'>+0</td></tr><tr><td class='mono'>USB_DP</td><td class='mono'>14.811 → 15.416 (+0.60 mm)</td><td class='mono'>8.0 → 5.5 mil</td><td class='mono'>+0</td></tr><tr><td class='mono'>VBUS</td><td class='mono'>8.886 → 10.574 (+1.69 mm)</td><td class='mono'>3.2 → 16.0 mil</td><td class='mono'>+0</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  
+<script>
+(function() {
+  const svg = document.getElementById('pcb-svg');
+  if (!svg) return;
+  const origVB = svg.getAttribute('viewBox').split(' ').map(Number);
+  let vb = [...origVB];
+  const applyVB = () => svg.setAttribute('viewBox', vb.map(v => v.toFixed(2)).join(' '));
+
+  window.zoomSvg = (factor) => {
+    const cx = vb[0] + vb[2] / 2, cy = vb[1] + vb[3] / 2;
+    vb[2] *= factor; vb[3] *= factor;
+    vb[0] = cx - vb[2] / 2; vb[1] = cy - vb[3] / 2;
+    applyVB();
+  };
+  window.resetSvg = () => { vb = [...origVB]; applyVB(); };
+  window.focusPoint = (x, y) => {
+    const w = Math.min(origVB[2] * 0.35, 900);
+    const h = w * (origVB[3] / origVB[2]);
+    vb = [x - w / 2, y - h / 2, w, h];
+    applyVB();
+  };
+
+  let dragging = false, sx = 0, sy = 0, svb = null;
+  const wrap = svg.parentElement;
+  wrap.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    window.zoomSvg(e.deltaY > 0 ? 1.15 : 0.87);
+  }, { passive: false });
+  wrap.addEventListener('mousedown', (e) => { dragging = true; sx = e.clientX; sy = e.clientY; svb = [...vb]; });
+  window.addEventListener('mouseup', () => { dragging = false; });
+  window.addEventListener('mousemove', (e) => {
+    if (!dragging) return;
+    const rect = svg.getBoundingClientRect();
+    const dx = (e.clientX - sx) * (svb[2] / rect.width);
+    const dy = (e.clientY - sy) * (svb[3] / rect.height);
+    vb[0] = svb[0] - dx; vb[1] = svb[1] - dy;
+    applyVB();
+  });
+
+  document.querySelectorAll('[data-toggle-layer]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const target = cb.getAttribute('data-toggle-layer');
+      svg.querySelectorAll(`[data-layer="${target}"]`).forEach(el => {
+        el.style.display = cb.checked ? '' : 'none';
+      });
+    });
+  });
+
+  const netInput = document.getElementById('net-filter');
+  if (netInput) {
+    netInput.addEventListener('input', () => {
+      const q = netInput.value.trim().toLowerCase();
+      svg.querySelectorAll('[data-net]').forEach(el => {
+        if (!q) { el.style.opacity = ''; return; }
+        const n = (el.getAttribute('data-net') || '').toLowerCase();
+        el.style.opacity = n.includes(q) ? '1' : '0.12';
+      });
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
