@@ -1,6 +1,9 @@
 name: EasyEDA Pro (.eprj3) Hardware CI Audit & ECO Diff
 
 on:
+  push:
+    branches:
+      - main
   pull_request:
     paths:
       - "**/*.eprj3"
@@ -8,6 +11,8 @@ on:
       - "**/*.esch2"
       - "**/*.ecfg"
       - "**/*.evar"
+      - "src/**"
+      - "tests/**"
   workflow_dispatch:
 
 jobs:
@@ -25,7 +30,7 @@ jobs:
           python-version: "3.11"
 
       - name: Install eprj3-audit (zero external deps)
-        run: pip install --no-build-isolation --no-deps -e .
+        run: pip install --no-deps -e .
 
       - name: Run unit tests & benchmark regression
         run: |
