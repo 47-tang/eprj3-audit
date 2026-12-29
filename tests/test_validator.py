@@ -69,6 +69,21 @@ class TestValidator(unittest.TestCase):
             self.assertIn("FMT-GEOM_NEGATIVE", codes)
             self.assertIn("FMT-GEOM_ROTATION", codes)
 
+    def test_accepts_v4_1_140_source_api_client_tag_and_composite_pin_no_connect(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "v41140.esch2"
+            p.write_text(
+                "".join([
+                    _rec({"type": "DOCHEAD", "ticket": 1}, {"docType": "SCH_PAGE", "client": "204de9bd80ffc9f4#api-source", "uuid": "eeeeeeeeeeeeeeee"}),
+                    _rec({"type": "CANVAS", "ticket": 1, "id": "CANVAS"}, {"originX": 0, "originY": 0, "unit": "mil"}),
+                    _rec({"type": "COMPONENT", "ticket": 2, "id": "45094a4573fb7fbe"}, {"x": 240, "y": 500, "rotation": 0, "isMirror": False}),
+                    _rec({"type": "ATTR", "ticket": 3, "id": "416911230ef23ee2"}, {"parentId": "45094a4573fb7fbe-e12", "key": "NO_CONNECT", "value": "true"}),
+                ]),
+                encoding="utf-8",
+            )
+            findings = validate_file(p, strict=True)
+            self.assertEqual(findings, [])
+
 
 if __name__ == "__main__":
     unittest.main()

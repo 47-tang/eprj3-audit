@@ -23,6 +23,8 @@ from .parser import parse_source_file
 
 
 HEX16_RE = re.compile(r"^[0-9a-f]{16}$")
+# EasyEDA Pro v4.1.83+ Source APIs write tagged clients such as "<16hex>#api-source".
+CLIENT_ID_RE = re.compile(r"^[0-9a-f]{16}(?:#[a-zA-Z0-9._-]+)?$")
 
 NON_NEGATIVE_FIELDS = (
     "width",
@@ -202,17 +204,17 @@ def validate_source_file_obj(sf: SourceFile, strict: bool = False) -> list[Findi
                     limit="16 lowercase hex chars",
                 )
             )
-        if seg.client and not HEX16_RE.match(seg.client):
+        if seg.client and not CLIENT_ID_RE.match(seg.client):
             findings.append(
                 Finding(
                     rule_id="FMT-INVALID_CLIENT",
                     severity="warning",
                     category="FORMAT",
                     title="DOCHEAD client 格式非标准 16 位十六进制",
-                    message=f"文档段 doc[{seg.index}] ({seg.doc_type}) 的 client='{seg.client}' 不符合 16 位小写十六进制规范。",
+                    message=f"文档段 doc[{seg.index}] ({seg.doc_type}) 的 client='{seg.client}' 不符合 16 位小写十六进制（或含 #tag）规范。",
                     file=f"{fname}:{seg.start_line}",
                     actual=seg.client,
-                    limit="16 lowercase hex chars",
+                    limit="16 lowercase hex chars (optional #tag)",
                 )
             )
 
@@ -389,10 +391,16 @@ def validate_source_file_obj(sf: SourceFile, strict: bool = False) -> list[Findi
                         )
                     )
 
-            # ATTR.parentId -> parent atom (skip empty parentId on SYMBOL defaults)
+            # ATTR.parentId -> parent atom (skip empty parentId on SYMBOL defaults;
+            # JLCEDA Pro v4.1.116+ pin overrides such as NO_CONNECT use "<compId>-<pinAtomId>")
             if t == "ATTR":
                 pid = data.get("parentId")
-                if isinstance(pid, str) and pid and pid not in live_ids:
+                is_composite_pin_ref = (
+                    isinstance(pid, str)
+                    and "-" in pid
+                    and pid.split("-", 1)[0] in live_ids
+                )
+                if isinstance(pid, str) and pid and pid not in live_ids and not is_composite_pin_ref:
                     findings.append(
                         Finding(
                             rule_id="FMT-REF_DANGLING",
