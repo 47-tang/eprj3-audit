@@ -10,6 +10,7 @@ build/
 .DS_Store
 submission/*.mp4
 submission/video_build/
+submission/share_campaign/
 *.aiff
 *.m4a
 *.tmp

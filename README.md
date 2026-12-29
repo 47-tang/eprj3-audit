@@ -120,7 +120,7 @@ python3 eprj3_audit_cli.py doctor
 仓库内置 **4 套 100% 原创、符合官方 `.eprj3` 规范的可运行测试工程及异常注入样例**，支持一键全量回归复现：
 
 ```bash
-# 一键运行全部单元测试（15 项）
+# 一键运行全部单元测试（16 项）
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 
 # 一键运行 4 个端到端回归测试案例并生成交互式 HTML/ECO 报告

@@ -45,7 +45,7 @@
    - Repository name：`eprj3-audit`
    - Visibility：**Public（必须为公开仓库）**
    - **不要勾选** Add a README / .gitignore / License（保持空库以便无冲突推送我们的 12 个连续 Commit）。
-2. 在终端执行以下命令（将 `<你的GitHub用户名>` 替换为实际用户名）：
+2. 在终端执行以下命令（已指向你的仓库 `47-tang/eprj3-audit`）：
 
 ```bash
 cd /Users/tangsiqi/Documents/Antigravity/eprj3-audit
@@ -55,7 +55,7 @@ git remote add origin https://github.com/47-tang/eprj3-audit.git
 git push -u origin main
 ```
 
-*(注：`submission/eprj3_audit_demo_1080p.mp4` 已在 `.gitignore` 中自动忽略，不会撑爆 Git 仓库；GitHub 仓库内包含全部源码、4 套原创 `.eprj3` 测试案例、15 项单元测试、中文 `README.md`、`ACCEPTANCE.md`、`SKILL.md`、CI 模板和交互式 HTML 报告样本。)*
+*(注：`submission/eprj3_audit_demo_1080p.mp4` 已在 `.gitignore` 中自动忽略，不会撑爆 Git 仓库；GitHub 仓库内包含全部源码、4 套原创 `.eprj3` 测试案例、16 项单元测试、中文 `README.md`、`ACCEPTANCE.md`、`SKILL.md`、CI 模板和交互式 HTML 报告样本。)*
 
 ---
 
@@ -101,7 +101,7 @@ git push -u origin main
   5) 完成硬件语义级目录/Git Diff 与 ECO 报告（481 行原始差异降噪至 24 项核心变更）；
   6) 完成 CRDT 只追加安全自动修复与闭环复验，Case 2 缺陷板自动修复 7 组缺陷并保持 0 格式错误；
   7) 完成零 CDN 交互式 2D SVG/HTML 审查与差异高亮视图；
-  8) 完成零外部依赖 stdio MCP Server（7 个工具）、Agent Skill 与 GitHub Actions CI 模板，15 项单元测试与 4 大基准案例全部通过。
+  8) 完成零外部依赖 stdio MCP Server（7 个工具）、Agent Skill 与 GitHub Actions CI 模板，16 项单元测试与 4 大基准案例全部通过。
   ```
 - **必勾选确认框**：勾选 `我确认已在 GitHub 仓库 README.md 和项目介绍视频的发布信息中原样加入参赛话题：#嘉立创EDA AI生态热身赛`。
 
